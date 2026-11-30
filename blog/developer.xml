@@ -417,4 +417,12 @@
         </description>
         <cover>https://raw.githubusercontent.com/michaelledger/media/refs/heads/image/wallpaper/developer/coding_6.jpg</cover>
     </blog>
+    <blog location="developer-single.html">
+        <id>49</id>
+        <date>Nov 30, 2026</date>
+        <title>Codex and Cursor configuration guide - Agent/Skill/MCP</title>
+        <description>
+        </description>
+        <cover>https://raw.githubusercontent.com/michaelledger/media/refs/heads/image/wallpaper/developer/coding_13.jpg</cover>
+    </blog>
 </blogs>

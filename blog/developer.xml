@@ -425,4 +425,12 @@
         </description>
         <cover>https://raw.githubusercontent.com/michaelledger/media/refs/heads/image/wallpaper/developer/coding_13.jpg</cover>
     </blog>
+    <blog location="developer-single.html">
+        <id>50</id>
+        <date>Dec 3, 2026</date>
+        <title>Git pull troubleshooting: git update-ref</title>
+        <description>
+        </description>
+        <cover>https://raw.githubusercontent.com/michaelledger/media/refs/heads/image/wallpaper/developer/coding_3.jpg</cover>
+    </blog>
 </blogs>

@@ -9,6 +9,10 @@
 <!-- <script src="http://www.jq22.com/jquery/jquery-1.10.2.js"></script>  -->
 <script src="js/jquery.min.js"></script>
 <script type="text/javascript" src="js/TweenMax.min.js"></script>
+<link rel="canonical" href="https://michaelledger.github.io/blog/music/index.html">
+<link rel="stylesheet" href="../../blog/css/standalone-comments.css">
+<script defer src="../../gitalk/gitalk.min.js?v=2.0.0-beta.2"></script>
+<script defer src="../../blog/js/article.js?v=standalone"></script>
 </head>
 
 <body>
@@ -180,6 +184,7 @@
 [03:20.33]在说我愿意
 [03:27.47]
 </textarea>
+<div id="gitalk-container" data-thread="developer-2"></div>
 </body>
 
 <!-- <script>
@@ -427,7 +432,7 @@
             progress_cube.style.left=n*progress_bar.offsetWidth+"px";
             initTime.innerHTML=format(audio.currentTime);
             var id_num=parseInt(audio.currentTime);
-            var lyric_p=document.getElementsByTagName("p");
+            var lyric_p=lyric_txt.getElementsByTagName("p");
             for(var i=0;i<lyric_p.length;i++)
             {
                 lyric_p[i].index=i;

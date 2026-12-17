@@ -323,6 +323,11 @@
         krBase.init();
 
         $(window).resize(function(){
+            // Keep the comment draft when the on-screen keyboard resizes the viewport.
+            if (document.querySelector("#comments-panel[open]")) {
+                krBase.resizePage();
+                return;
+            }
             location.reload();
         });
 

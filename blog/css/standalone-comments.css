@@ -1,0 +1,25 @@
+@import url("../../gitalk/gitalk.css?v=2.0.0-beta.2");
+
+#gitalk-container {
+    box-sizing: border-box;
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+dialog > #gitalk-container {
+    margin: 0;
+    padding: 0 0 12px;
+}
+
+#gitalk-container > a {
+    display: block;
+    width: fit-content;
+    margin: 12px auto 0;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #fff;
+    color: #1746c7;
+    font: 14px/20px sans-serif;
+    text-decoration: underline;
+}

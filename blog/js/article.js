@@ -16,11 +16,13 @@ function legacyArticleURL() {
     return url;
 }
 
-const legacyURL = legacyArticleURL();
+// Standalone tools load this script with defer and own their query string and fragment.
+const standalonePage = document.querySelector("#gitalk-container[data-thread]");
+const legacyURL = !standalonePage && legacyArticleURL();
 if (legacyURL) history.replaceState(history.state, "", legacyURL);
 const articleId = new URLSearchParams(location.search).get("id");
 
-window.addEventListener("hashchange", () => {
+if (!standalonePage) window.addEventListener("hashchange", () => {
     const url = legacyArticleURL();
     if (url) location.replace(url);
 });
@@ -66,8 +68,9 @@ function renderComments(title, direct = false) {
     const owner = "MichaelLedger";
     const repo = "michaelledger.github.io";
     const category = location.pathname.split("/").pop().replace(/(-single)?\.html$/, "");
-    const id = category + "-" + articleId;
-    const body = location.origin + location.pathname + "?id=" + articleId;
+    const id = standalonePage ? standalonePage.dataset.thread : category + "-" + articleId;
+    const body = standalonePage ? document.querySelector('link[rel="canonical"]').href :
+        location.origin + location.pathname + "?id=" + articleId;
     const host = document.getElementById("gitalk-container");
 
     // The Worker accepts OAuth returns only to the published blog.
@@ -125,6 +128,7 @@ function renderComments(title, direct = false) {
         admin: [owner],
         backend: "issues",
         language: category === "english" ? "en" : "zh-CN",
+        stickyComposer: !standalonePage,
         minimizable: false
     });
     widget.render(host);
@@ -139,4 +143,11 @@ function hasGitalkSession() {
     } catch {
         return true;
     }
+}
+
+if (standalonePage) {
+    if (new URLSearchParams(location.search).has("gitalk_session")) {
+        standalonePage.closest("dialog")?.showModal();
+    }
+    renderComments(document.title);
 }

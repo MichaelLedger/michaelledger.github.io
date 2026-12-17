@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <title>先天八卦图</title>
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#e7d8bb"/><stop offset=".54" stop-color="#fbf2da"/><stop offset="1" stop-color="#dfcdb0"/>
+    </linearGradient>
+    <linearGradient id="ink" x2="0" y2="1">
+      <stop stop-color="#344849"/><stop offset="1" stop-color="#c5c5ad"/>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <path id="yang" d="M-50 0H50"/>
+    <path id="yin" d="M-50 0H-9M9 0H50"/>
+    <path id="bird" d="M-14-4Q-6-6 0 3Q4-3 11-5Q5 0 0 7Q-6-1-14-4" fill="#2e3533"/>
+  </defs>
+  <path fill="url(#paper)" d="M0 0H1200V720H0z"/>
+  <circle cx="242" cy="224" r="64" fill="#c33f28"/>
+  <path fill="url(#ink)" opacity=".36" d="M0 225l64 27 46-38 15 9 55-52 19 31 17 4 49 75 43-12 116 159 180 44 124-19 120-131 50 6 89-150 22 34 42-24 49 70 32-11 68 53v295H0Z"/>
+  <path fill="url(#ink)" opacity=".54" d="M0 330l61-67 22 7 26-37 70 117 41 12 99 99 178 67 183 23 136-98 67-13 69-106 20 5 65-105 27 38 15 1 46 33 75-102v452H0Z"/>
+  <path fill="#f9eed7" opacity=".68" d="M0 361Q170 352 258 430T634 510L963 424 1200 376v344H0Z"/>
+  <path fill="url(#ink)" d="M0 311l40 21 22-9 103 77 29 2 14 23 57 4 88 90 247 89 241-76 76-75 46 1 28-26 63-40 28 5 46-62 22 12 50-42v415H0Z"/>
+  <path fill="#253536" opacity=".9" d="M0 479l55 29 30-8 92 52 29-9 66 39 105 13 124 77-125 48H0Zm1200-27-70 80-76-8-89 66-47-7-99 62-123 75h504Z"/>
+  <use href="#bird" x="894" y="218"/><use href="#bird" x="934" y="199"/><use href="#bird" x="909" y="243"/>
+  <g transform="translate(600 360)">
+    <circle r="294" fill="#f8efd9" stroke="#ad7952" stroke-width="2"/>
+    <circle r="283" stroke="#ab764a" stroke-dasharray="1 6" stroke-width="4"/>
+    <g lang="zh-Hans" fill="#94291e" text-anchor="middle" font-family="Songti SC, SimSun, serif" font-size="56" font-weight="bold">
+      <text y="-243" dy=".35em">乾</text>
+      <text x="172" y="-172" dy=".35em">巽</text>
+      <text x="243" dy=".35em">坎</text>
+      <text x="172" y="172" dy=".35em">艮</text>
+      <text y="243" dy=".35em">坤</text>
+      <text x="-172" y="172" dy=".35em">震</text>
+      <text x="-243" dy=".35em">离</text>
+      <text x="-172" y="-172" dy=".35em">兑</text>
+    </g>
+    <circle r="117" stroke="#b18356" stroke-width="2"/>
+    <circle r="101" fill="#222c2d"/>
+    <path d="M0-101a101 101 0 0 1 0 202 50.5 50.5 0 0 0 0-101 50.5 50.5 0 0 1 0-101" fill="#bf3826"/>
+    <circle cy="-50.5" r="14" fill="#222c2d"/><circle cy="50.5" r="14" fill="#bf3826"/>
+    <g stroke="#212a2b" stroke-width="14">
+      <g><use href="#yang" y="-142"/><use href="#yang" y="-166"/><use href="#yang" y="-190"/></g>
+      <g transform="rotate(45)"><use href="#yin" y="-142"/><use href="#yang" y="-166"/><use href="#yang" y="-190"/></g>
+      <g transform="rotate(90)"><use href="#yin" y="-142"/><use href="#yang" y="-166"/><use href="#yin" y="-190"/></g>
+      <g transform="rotate(135)"><use href="#yin" y="-142"/><use href="#yin" y="-166"/><use href="#yang" y="-190"/></g>
+      <g transform="rotate(180)"><use href="#yin" y="-142"/><use href="#yin" y="-166"/><use href="#yin" y="-190"/></g>
+      <g transform="rotate(225)"><use href="#yang" y="-142"/><use href="#yin" y="-166"/><use href="#yin" y="-190"/></g>
+      <g transform="rotate(270)"><use href="#yang" y="-142"/><use href="#yin" y="-166"/><use href="#yang" y="-190"/></g>
+      <g transform="rotate(315)"><use href="#yang" y="-142"/><use href="#yang" y="-166"/><use href="#yin" y="-190"/></g>
+    </g>
+  </g>
+  <path filter="url(#grain)" opacity=".14" d="M0 0H1200V720H0z"/>
+</svg>

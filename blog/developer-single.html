@@ -235,14 +235,7 @@
 	<script type="text/javascript">
 		var dataList = new Array();
 		$(document).ready(function() {
-			$.ajax({
-				async: true, //是否异步
-                type:"get",
-                url:"developer.xml",//这里通过设置url属性来获取xml
-                dataType:"xml",
-                timeout:300000,      //设定超时
-                cache:true,       //是否设置缓存
-                success:function(xml){//这里是解析xml
+            loadArticleFeed("developer.xml", function(xml) {
                     $(xml).find("blog").each(function(i){
                     	var location = $(this).attr("location");     // 跳转页面地址
                         var id_value = $(this).children("id").text();   // 唯一标识
@@ -269,39 +262,12 @@
                         blog["content"] = markdownContent;
                         dataList.push(blog);                        
                     });
-                    if (dataList.some(post => post.id === articleId)) {
-                        fetchDetailData("english-content", articleId);
-                    }
-                }
+                    initArticleNavigation(resetHTMLContent, "developer");
             });
 		})
 	</script>
 
 	<script type="text/javascript">
-			function fetchDetailData(divIdentifier, englishId) {
-				if (!divIdentifier) return;
-                // resset markdown contents from .md files
-                let readme_file_name = 'developer_' + englishId + '.md'
-                let readmd_file_path = '../markdowns/developer/' + readme_file_name
-                // console.log("readmd_file_path:", readmd_file_path)
-                $.ajax({
-                    async: true, //是否异步
-                    type:"get",
-                    url:readmd_file_path,//这里通过设置url属性来获取markdown
-                    dataType:"text",
-                    timeout:300000,      //设定超时
-                    cache:true,       //是否设置缓存
-                    success:function(markdown){//这里是解析markdown
-                        //console.log('markdown fetched:', markdown)
-                        resetHTMLContent(divIdentifier, englishId, markdown);
-                    },
-                    error: function(xhr, status, error) {
-                        console.log("[warning] markdowns content is empty：", xhr.status, error);
-                        resetHTMLContent(divIdentifier, englishId, null);
-                    }
-                });
-			}
-
             function resetHTMLContent(divIdentifier, englishId, markdown) {
                 for (var i = 0; i < dataList.length; i++) {
 					var data = dataList[i];

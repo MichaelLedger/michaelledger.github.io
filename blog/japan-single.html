@@ -154,14 +154,7 @@
 	<script type="text/javascript">
 		var dataList = new Array();
 		$(document).ready(function() {
-			$.ajax({
-				async: true, //是否异步
-                type:"get",
-                url:"japan.xml",//这里通过设置url属性来获取xml
-                dataType:"xml",
-                timeout:300000,      //设定超时
-                cache:true,       //是否设置缓存
-                success:function(xml){//这里是解析xml
+            loadArticleFeed("japan.xml", function(xml) {
                     $(xml).find("blog").each(function(i){
                     	var location = $(this).attr("location");     // 跳转页面地址
                         var id_value = $(this).children("id").text();   // 唯一标识
@@ -188,10 +181,7 @@
                         blog["content"] = markdownContent;
                         dataList.push(blog);                        
                     });
-                    if (dataList.some(post => post.id === articleId)) {
-                        fetchDetailData("english-content", articleId);
-                    }
-                }
+                    initArticleNavigation(fetchDetailData);
             });
 		})
 	</script>

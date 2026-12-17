@@ -20,14 +20,107 @@ function legacyArticleURL() {
 const standalonePage = document.querySelector("#gitalk-container[data-thread]");
 const legacyURL = !standalonePage && legacyArticleURL();
 if (legacyURL) history.replaceState(history.state, "", legacyURL);
-const articleId = new URLSearchParams(location.search).get("id");
+let articleId = new URLSearchParams(location.search).get("id");
 
-if (!standalonePage) window.addEventListener("hashchange", () => {
-    const url = legacyArticleURL();
-    if (url) location.replace(url);
-});
+async function loadArticleFile(path, dataType) {
+    const read = url => $.ajax({ url, dataType, timeout: 300000 });
+    try {
+        return await read(path);
+    } catch (error) {
+        // As on the archive, use the published copy if local file reads are blocked.
+        if (location.protocol !== "file:" || ![0, 404].includes(error.status)) throw error;
+        return read(new URL(path, "https://michaelledger.github.io/blog/").href);
+    }
+}
+
+function offerArticleRetry(load) {
+    const button = document.createElement("button");
+    button.textContent = "Retry loading post";
+    button.onclick = () => {
+        button.disabled = true;
+        load();
+    };
+    const body = document.getElementById("text-content") || document.getElementById("english-content");
+    body.replaceChildren(button);
+}
+
+function loadArticleFeed(path, ready) {
+    loadArticleFile(path, "xml").then(ready, () => offerArticleRetry(() => loadArticleFeed(path, ready)));
+}
+
+// Each reader keeps its own Markdown, math and media renderer and one loaded feed.
+function initArticleNavigation(render, folder) {
+    const content = document.getElementById("english-content");
+    const reader = location.pathname.split("/").pop();
+    const posts = dataList.filter(post => post.location.startsWith(reader + "?id="));
+    let revision = 0;
+
+    async function show(id, initial = false) {
+        const post = dataList.find(item => item.id === id);
+        if (!post) return;
+        const request = ++revision;
+        articleId = id;
+        content.setAttribute("aria-busy", "true");
+        content.querySelectorAll("audio").forEach(audio => audio.pause());
+        disposeComments?.();
+        if (!initial) window.scrollTo(0, 0);
+
+        if (folder && post.markdown === undefined) {
+            try {
+                post.markdown = await loadArticleFile(`../markdowns/${folder}/${folder}_${id}.md`, "text");
+            } catch {
+                // Older entries can carry the entire post in the XML feed.
+                if (post.content.trim()) post.markdown = post.content;
+            }
+        }
+        // A slow response must never replace a newer choice or a Back navigation.
+        if (request !== revision) return;
+        render(content.id, id, post.markdown);
+        if (folder && post.markdown === undefined) offerArticleRetry(() => show(id));
+        content.removeAttribute("aria-busy");
+    }
+
+    function navigate(post) {
+        if (post.id === articleId) return;
+        history.pushState(null, "", post.location);
+        show(post.id);
+    }
+
+    for (const link of document.querySelectorAll("#pervious-post-location, #next-post-location")) {
+        link.addEventListener("click", event => {
+            if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+                event.shiftKey || event.altKey) return;
+            // Standalone tools and alphabet charts still need their own document.
+            const post = posts.find(item => item.location === link.getAttribute("href"));
+            if (!post) return;
+            event.preventDefault();
+            navigate(post);
+        });
+    }
+    const random = document.querySelector(".page-title .random-post");
+    if (posts.length > 1) {
+        random.disabled = false;
+        random.onclick = () => {
+            const others = posts.filter(post => post.id !== articleId);
+            navigate(others[Math.floor(Math.random() * others.length)]);
+        };
+    } else {
+        random.remove();
+    }
+
+    function restore() {
+        const legacy = legacyArticleURL();
+        if (legacy) history.replaceState(history.state, "", legacy);
+        const id = new URLSearchParams(location.search).get("id");
+        if (id !== articleId) show(id);
+    }
+    window.addEventListener("popstate", restore);
+    window.addEventListener("hashchange", restore);
+    show(articleId, true);
+}
 
 function finishArticle(title) {
+    if (title.includes('`')) formatPostTitle(document.getElementById('post-title'), title);
     const content = document.getElementById("english-content");
     content.querySelectorAll('a[href^="#"]').forEach(link => {
         link.target = "_self";
@@ -64,6 +157,7 @@ const gitalkAuth = {
     proxy: "https://gitalk-proxy.michaelledger.workers.dev"
 };
 
+let disposeComments;
 function renderComments(title, direct = false) {
     const owner = "MichaelLedger";
     const repo = "michaelledger.github.io";
@@ -85,8 +179,7 @@ function renderComments(title, direct = false) {
     const timeout = direct ? null : setTimeout(() => {
         // Never let Gitalk's default proxy redeem a session from our Worker.
         if (canSignIn && !hasGitalkSession()) {
-            observer.disconnect();
-            widget.destroy();
+            disposeComments();
             renderComments(title, true);
             return;
         }
@@ -131,6 +224,13 @@ function renderComments(title, direct = false) {
         stickyComposer: !standalonePage,
         minimizable: false
     });
+    disposeComments = () => {
+        observer.disconnect();
+        clearTimeout(timeout);
+        widget.destroy();
+        host.replaceChildren();
+        disposeComments = null;
+    };
     widget.render(host);
     // Offer search immediately while the public GitHub API checks for an existing thread.
     if (direct) host.append(link);

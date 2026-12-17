@@ -210,14 +210,7 @@
 	<script type="text/javascript">
 		var dataList = new Array();
 		$(document).ready(function() {
-			$.ajax({
-				async: true, //是否异步
-                type:"get",
-                url:"academic.xml",//这里通过设置url属性来获取xml
-                dataType:"xml",
-                timeout:300000,      //设定超时
-                cache:true,       //是否设置缓存
-                success:function(xml){//这里是解析xml
+            loadArticleFeed("academic.xml", function(xml) {
                     $(xml).find("blog").each(function(i){
                     	var location = $(this).attr("location");     // 跳转页面地址
                         var id_value = $(this).children("id").text();   // 唯一标识
@@ -230,7 +223,6 @@
 
                         var blog = {};
                         if (location.indexOf("academic-single.html") != -1) {
-                        	// '#'不会触发MathJax刷新导致数学公式需要刷新页面才能正常显示，故使用'?'
                         	blog["location"] = location + "?id=" + id_value;
                         } else {
                         	blog["location"] = location;
@@ -245,31 +237,7 @@
                         blog["content"] = markdownContent;
                         dataList.push(blog);                        
                     });
-                    if (dataList.some(post => post.id === articleId)) {
-                        fetchDetailData("english-content", articleId);
-                    }
-                   
-                   // 解决 MathJax 与 Markdown 的冲突 https://liam.page/2015/09/09/fix-conflict-between-mathjax-and-markdown/
-                  // 这里，我们用正则表达式匹配了 <code> 标签内的美元符号，然后将 <code> 标签替换成 <span class=hpl_mathjax_inline> 标签，最后调用 MathJax.Hub.Queue 处理数学公式。经过这样一番处理，This is an example: `$f_i = f_{i + 1}$` 就可以被正确处理了。
-                   /*$("english-content").map(function(){
-                         match = /^\$(.*)\$$/.exec($(this).html());
-                         if (match) {
-                             $(this).replaceWith("<span class=hpl_mathjax_inline>" + $(this).html() + "</span>");
-                             MathJax.Hub.Queue(["Typeset",MathJax.Hub,$(this).get(0)]);
-                         }
-                         match = /^\$\$(.*)\$\$$/.exec($(this).html());
-                         if (match) {
-                             $(this).replaceWith("<span class=hpl_mathjax_inline>" + $(this).html() + "</span>");
-                             MathJax.Hub.Queue(["Typeset",MathJax.Hub,$(this).get(0)]);
-                         }
-                         match = /^\\begin/.exec($(this).html());
-                         if (match) {
-                             $(this).replaceWith("<span class=hpl_mathjax_inline>" + $(this).html() + "</span>");
-                             MathJax.Hub.Queue(["Typeset",MathJax.Hub,$(this).get(0)]);
-                         }
-                   });
-                   */
-                }
+                    initArticleNavigation(resetHTMLContent, "academic");
             });
 		})
 	</script>
@@ -296,30 +264,6 @@
     </script> -->
 
 	<script type="text/javascript">
-			function fetchDetailData(divIdentifier, englishId) {
-				if (!divIdentifier) return;
-                // resset markdown contents from .md files
-                let readme_file_name = 'academic_' + englishId + '.md'
-                let readmd_file_path = '../markdowns/academic/' + readme_file_name
-                // console.log("readmd_file_path:", readmd_file_path)
-                $.ajax({
-                    async: true, //是否异步
-                    type:"get",
-                    url:readmd_file_path,//这里通过设置url属性来获取markdown
-                    dataType:"text",
-                    timeout:300000,      //设定超时
-                    cache:true,       //是否设置缓存
-                    success:function(markdown){//这里是解析markdown
-                        //console.log('markdown fetched:', markdown)
-                        resetHTMLContent(divIdentifier, englishId, markdown);
-                    },
-                    error: function(xhr, status, error) {
-                        console.log("[warning] markdowns content is empty：", xhr.status, error);
-                        resetHTMLContent(divIdentifier, englishId, null);
-                    }
-                });
-			}
-
 			function resetHTMLContent(divIdentifier, englishId, markdown) {
 				if (!divIdentifier) return;
 				for (var i = 0; i < dataList.length; i++) {

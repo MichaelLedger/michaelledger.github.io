@@ -1,0 +1,60 @@
+.article-photo { aspect-ratio: 1.72; }
+.article-photo::before { --pan-offset: -6%; }
+.chinese-posts {
+  display: flex;
+  justify-content: center;
+  padding: 30px var(--gutter);
+  gap: 30px;
+  font-size: 16px;
+}
+#trigram {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 24px;
+  margin: 1.5em 0;
+  padding: clamp(16px, 4vw, 40px);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: var(--tint);
+}
+#trigram button {
+  min-height: 44px;
+  font: inherit;
+  background: none;
+  color: var(--heading-color);
+  border: 0;
+  border-radius: 8px;
+}
+#trigram button:focus-visible { outline: 2px solid var(--link-color); }
+#trigram .gua-lines button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  font-size: 14px;
+}
+.gua-lines button::before {
+  content: "";
+  flex: 1;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(0 0, 43% 0, 43% 100%, 57% 100%, 57% 0, 100% 0, 100% 100%, 0 100%);
+}
+.gua-lines button.solid::before {
+  clip-path: polygon(0 0, 50% 0, 50% 100%, 50% 100%, 50% 0, 100% 0, 100% 100%, 0 100%);
+}
+#trigram .gua-lines button:hover { color: var(--link-color); }
+#trigram output { color: var(--text-color); font: 16px/2 system-ui, sans-serif; text-align: center; }
+#trigram output strong { font: 600 34px/1.8 var(--serif); color: var(--link-color); margin-right: 8px; }
+.gua-presets { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(8,1fr); gap: 6px; }
+#trigram .gua-presets button { background: var(--background-color); }
+#trigram .gua-presets button:hover { box-shadow: inset 0 0 0 1px var(--link-color); }
+#trigram .gua-presets [aria-pressed="true"] { background: var(--link-color); color: var(--background-color); }
+@media (max-width: 600px) {
+  #trigram { grid-template-columns: 1fr; gap: 12px; }
+  .gua-presets { grid-template-columns: repeat(4, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gua-lines button::before { transition: clip-path .3s ease; }
+}

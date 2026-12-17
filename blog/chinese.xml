@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<blogs>
+    <blog location="chinese-single.html">
+        <id>1</id>
+        <date>December 17, 2026</date>
+        <title>八卦入门：三条线，八种自然之象</title>
+        <description>把山倒过来，为什么就成了雷？从一条爻开始，动手拼出乾、坤、震、巽、坎、离、艮、兑。</description>
+        <cover>images/bagua.svg</cover>
+    </blog>
+</blogs>

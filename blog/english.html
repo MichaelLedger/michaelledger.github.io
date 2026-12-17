@@ -174,14 +174,7 @@
 	<script type="text/javascript">
 		var dataList = new Array();
 		$(document).ready(function() {
-			$.ajax({
-				async: true, //是否异步
-                type:"get",
-                url:"english.xml",//这里通过设置url属性来获取xml
-                dataType:"xml",
-                timeout:300000,      //设定超时
-                cache:true,       //是否设置缓存
-                success:function(xml){//这里是解析xml
+            loadArticleFeed("english.xml", function(xml) {
                     $(xml).find("blog").each(function(i){
                     	var location = $(this).attr("location");     // 跳转页面地址
                         if (location == null || location.length == 0) {//fallback
@@ -211,41 +204,12 @@
                         blog["content"] = markdownContent;
                         dataList.push(blog);                        
                     });
-                    if (dataList.some(post => post.id === articleId)) {
-                        fetchDetailData("english-content", articleId);
-                    }
-                }
+                    initArticleNavigation(resetHTMLContent, "english");
             });
 		})
 	</script>
 
 	<script type="text/javascript">
-			function fetchDetailData(divIdentifier, englishId) {
-				if (!divIdentifier) return;
-                // resset markdown contents from .md files
-                let readme_file_name = 'english_' + englishId + '.md'
-                let readmd_file_path = '../markdowns/english/' + readme_file_name
-                // console.log("readmd_file_path:", readmd_file_path)
-                $.ajax({
-                    async: true, //是否异步
-                    type:"get",
-                    url:readmd_file_path,//这里通过设置url属性来获取markdown
-                    dataType:"text",
-                    timeout:300000,      //设定超时
-                    cache:true,       //是否设置缓存
-                    success:function(markdown){//这里是解析markdown
-                        //console.log('markdown fetched:', markdown)
-                        resetHTMLContent(divIdentifier, englishId, markdown);
-                        autoPlayMusic();
-                    },
-                    error: function(xhr, status, error) {
-                        console.log("[warning] markdowns content is empty：", xhr.status, error);
-                        resetHTMLContent(divIdentifier, englishId, null);
-                        autoPlayMusic();
-                    }
-                });
-			}
-
             function resetHTMLContent(divIdentifier, englishId, markdown) {
                 if (!divIdentifier) return;
 				for (var i = 0; i < dataList.length; i++) {
@@ -322,6 +286,7 @@
 							$("#" + "next-post-title").html(data.title);
 						}						
 						finishArticle(data.title);
+                        autoPlayMusic();
 						break;
 					}
 				}
@@ -370,44 +335,23 @@
                 }
             }
 
-			function autoPlayMusic() {
-				// auto play music
-				var audio = document.getElementById('audiojs');
-				// Safari support remote resource auto play need manual setting: Safari -> Preferences -> Websites -> Autoplay
-				audio.play();
-				// reset audio volume, i think this volume is fittest mainly for 'Friends' ^_^
+            function autoPlayMusic() {
+                const audio = document.getElementById("audiojs");
+                if (!audio) return;
                 audio.volume = 0.6;
-				
-				document.addEventListener('DOMContentLoaded', function () {
-					function audioAutoPlay() {
-						var audio = document.getElementById('audiojs');
-						audio.play();
-						document.addEventListener("WeixinJSBridgeReady", function () {
-							audio.play();
-						}, false);
-					}
-					audioAutoPlay();
-				});
- 
- 				if (/i(Phone|P(o|a)d)/.test(navigator.userAgent)) {
- 					$(document).one('touchstart', function(e) {
- 						$('#audiojs').get(0).touchstart = true;
- 						$('#audiojs').get(0).play();
- 						return false;
- 					});
- 				}
-                // audio.loop = false;
-                // audio.playbackRate = 1.25;
+                // The player is reused across lessons. Keep exactly one advance handler.
+                audio.onended = () => document.getElementById("next-post-location").click();
+                audio.play().catch(() => {
+                    // Browsers may require a tap before allowing playback.
+                    if (audio.isConnected && audio.paused) {
+                        $(document).off("touchstart.lesson").one("touchstart.lesson", () => {
+                            if (audio.isConnected && audio.paused) audio.play().catch(() => {});
+                        });
+                    }
+                });
+            }
 
-                //auto redirect to the next blog
-                audio.addEventListener('ended', function () {
-                    // alert('audio over');
-                    document.getElementById('next-post-location').click();
-                }, false);
-                
-                
-			}
-			function convertMarkdownToHtml(markdownStr){
+            function convertMarkdownToHtml(markdownStr){
 				// showdown
 			    // var converter = new showdown.Converter();
 			    // var html = converter.makeHtml(markdown);

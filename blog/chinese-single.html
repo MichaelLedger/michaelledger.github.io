@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Chinese — Michael Ledger</title>
+	<meta name="description" content="汉字、传统文化与日常表达">
+	<link rel="stylesheet" href="css/icomoon.css">
+	<link rel="stylesheet" href="css/bootstrap.css">
+	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="../public/markdown-editor/css/editormd.preview.css">
+	<link rel="stylesheet" href="../gitalk/gitalk.css?v=2.0.0-beta.2">
+	<link rel="stylesheet" href="css/theme-toggle.css">
+	<link rel="stylesheet" href="css/journal.css">
+	<link rel="stylesheet" href="css/bagua.css">
+	<script src="../gitalk/gitalk.min.js?v=2.0.0-beta.2"></script>
+	<script src="js/article.js"></script>
+</head>
+<body class="single">
+	<div id="page">
+		<header id="fh5co-aside">
+			<div class="overlay"></div>
+			<nav><a href="chinese.html">Chinese</a></nav>
+			<div class="page-title">
+				<span id="post-date"></span>
+				<h2 id="post-title"></h2>
+			</div>
+		</header>
+		<main id="fh5co-main-content">
+			<article class="fh5co-post">
+				<div class="fh5co-entry padding">
+					<div id="english-content" class="post-content"></div>
+				</div>
+			</article>
+		</main>
+	</div>
+	<div id="gitalk-container"></div>
+	<nav class="chinese-posts" aria-label="文章导航">
+		<a id="pervious-post-location" hidden></a>
+		<a href="index.html#chinese">全部文章</a>
+		<a id="next-post-location" hidden></a>
+	</nav>
+	<footer lang="en">
+		Copyright &copy; 2018<span data-copyright-end></span> MTX Software Technology Co.,Ltd. All rights reserved.
+		Designed by <a href="index.html#chinese">MichaelLedger</a>.
+		<br>For personal study only, please do not reprint, not for any commercial use.
+	</footer>
+	<div class="gototop js-top"><a href="#" class="js-gotop"><i class="icon-arrow-up"></i></a></div>
+	<script src="js/jquery.min.js"></script>
+	<script src="js/jquery.easing.1.3.js"></script>
+	<script src="js/jquery.waypoints.min.js"></script>
+	<script src="js/jquery.stellar.min.js"></script>
+	<script src="js/main.js"></script>
+	<script src="js/theme-toggle.js"></script>
+	<script src="../public/markdown-editor/editormd.js"></script>
+	<script src="../public/markdown-editor/lib/marked.min.js"></script>
+	<script src="../public/markdown-editor/lib/prettify.min.js"></script>
+	<script src="js/bagua.js"></script>
+	<script defer src="../js/copyright-year.js"></script>
+	<script>
+		const dataList = [];
+		loadArticleFeed('chinese.xml', xml => {
+			for (const node of xml.querySelectorAll('blogs > blog')) {
+				const text = tag => node.querySelector(tag).textContent.trim();
+				const id = text('id');
+				dataList.push({
+					id, location: 'chinese-single.html?id=' + id, content: '',
+					title: text('title'), date: text('date'), cover: text('cover'), description: text('description')
+				});
+			}
+			articleId ||= dataList.at(-1)?.id;
+			initArticleNavigation(renderChinesePost, 'chinese');
+		});
+
+		function renderChinesePost(container, id, markdown) {
+			const index = dataList.findIndex(post => post.id === id);
+			const post = dataList[index];
+			document.title = post.title;
+			document.querySelector('meta[name="description"]').content = post.description;
+			document.getElementById('fh5co-aside').style.backgroundImage = 'url("' + post.cover + '")';
+			document.getElementById('post-title').textContent = post.title;
+			document.getElementById('post-date').textContent = post.date;
+			function setNeighbor(selector, neighbor, label) {
+				const link = document.getElementById(selector);
+				link.hidden = !neighbor;
+				if (neighbor) {
+					link.href = neighbor.location;
+					link.textContent = label + ' · ' + neighbor.title;
+				}
+			}
+			setNeighbor('pervious-post-location', dataList[index - 1], '上一篇');
+			setNeighbor('next-post-location', dataList[index + 1], '下一篇');
+			const view = document.createElement('div');
+			view.id = 'markdown-view';
+			document.getElementById(container).replaceChildren(view);
+			if (markdown) editormd.markdownToHTML(view.id, { markdown });
+			const diagram = view.querySelector('img[src$="/images/bagua.svg"]');
+			if (diagram) buildTrigram(diagram);
+			finishArticle(post.title);
+		}
+	</script>
+</body>
+</html>

@@ -69,9 +69,6 @@
     // Handle specific elements that might need direct manipulation
     handleMarkdownView(theme);
     
-    // Update copy button colors
-    updateCopyButtonColors(theme);
-    
     // Handle pagination elements specifically for #pagination-content
     handlePaginationElements(theme);
   }
@@ -105,20 +102,6 @@
     }
   }
   
-  // Update copy button colors based on theme
-  function updateCopyButtonColors(theme) {
-    const copyButtons = document.querySelectorAll('.copy-button');
-    if (copyButtons.length > 0) {
-      copyButtons.forEach(button => {
-        if (theme === 'dark') {
-          button.style.backgroundColor = '#FF6B9D';
-        } else {
-          button.style.backgroundColor = '#FC5185';
-        }
-      });
-    }
-  }
-
   // Handle pagination elements in #pagination-content
   function handlePaginationElements(theme) {
     // First handle the pagination container itself
@@ -266,7 +249,6 @@
       mutations.forEach(mutation => {
         if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
           handleMarkdownView(document.body.classList.contains('dark-theme') ? 'dark' : 'light');
-          updateCopyButtonColors(document.body.classList.contains('dark-theme') ? 'dark' : 'light');
         }
       });
     });

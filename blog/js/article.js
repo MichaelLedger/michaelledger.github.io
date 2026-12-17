@@ -62,7 +62,7 @@ const gitalkAuth = {
     proxy: "https://gitalk-proxy.michaelledger.workers.dev"
 };
 
-function renderComments(title) {
+function renderComments(title, direct = false) {
     const owner = "MichaelLedger";
     const repo = "michaelledger.github.io";
     const category = location.pathname.split("/").pop().replace(/(-single)?\.html$/, "");
@@ -71,20 +71,36 @@ function renderComments(title) {
     const host = document.getElementById("gitalk-container");
 
     // The Worker accepts OAuth returns only to the published blog.
-    const canSignIn = location.origin === "https://michaelledger.github.io";
+    const canSignIn = !direct && location.origin === "https://michaelledger.github.io";
     const issues = "https://github.com/" + owner + "/" + repo + "/issues";
+    const link = document.createElement("a");
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.href = issues + "?q=label:Gitalk+label:" + id;
+    link.textContent = "Comment on GitHub";
+
+    const timeout = direct ? null : setTimeout(() => {
+        // Never let Gitalk's default proxy redeem a session from our Worker.
+        if (canSignIn && !hasGitalkSession()) {
+            observer.disconnect();
+            widget.destroy();
+            renderComments(title, true);
+            return;
+        }
+        // Keep a pending sign-in alive and offer the article's issue search.
+        host.append(link);
+    }, 5000);
+
     const observer = new MutationObserver(() => {
         const empty = host.querySelector(".gt-no-init");
-        const thread = host.querySelector(".gt-link-counts");
+        const thread = host.querySelector('.gt-link-counts[href^="' + issues + '/"]');
         if (!empty && !thread && !host.querySelector(".gt-error")) return;
         observer.disconnect();
-        if (canSignIn && !empty) return;
+        clearTimeout(timeout);
+        link.remove();
+        if (canSignIn && thread) return;
 
-        const link = document.createElement("a");
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.href = issues + "?q=label:Gitalk+label:" + id;
-        if (canSignIn) {
+        if (canSignIn && empty) {
             // Gitalk 2 beta renders a Discussions anchor as text, even in Issues mode.
             const english = category === "english";
             link.textContent = english ? "GitHub issue" : "GitHub Issue";
@@ -92,27 +108,35 @@ function renderComments(title) {
                 english ? "No matching " : "未找到与本文关联的 ", link,
                 english ? " was found for this article." : "。"
             );
+        } else if (empty) {
+            const params = new URLSearchParams({ title, body, labels: "Gitalk," + id });
+            link.href = issues + "/new?" + params;
+            empty.replaceChildren(link);
         } else {
-            // Without a proxy Gitalk can read public issues. Let GitHub handle posting.
-            link.textContent = "Comment on GitHub";
-            if (empty) {
-                const params = new URLSearchParams({ title, body, labels: "Gitalk," + id });
-                link.href = issues + "/new?" + params;
-                empty.replaceChildren(link);
-            } else {
-                if (thread) link.href = thread.href;
-                host.append(link);
-            }
+            if (thread) link.href = thread.href;
+            host.append(link);
         }
     });
     observer.observe(host, { childList: true, subtree: true });
 
-    new Gitalk({
+    const widget = new Gitalk({
         ...(canSignIn ? gitalkAuth : { clientID: "" }),
         owner, repo, id, title, body,
         admin: [owner],
         backend: "issues",
         language: category === "english" ? "en" : "zh-CN",
         minimizable: false
-    }).render(host);
+    });
+    widget.render(host);
+    // Offer search immediately while the public GitHub API checks for an existing thread.
+    if (direct) host.append(link);
+}
+
+function hasGitalkSession() {
+    if (new URLSearchParams(location.search).has("gitalk_session")) return true;
+    try {
+        return "GT_SESSION" in localStorage;
+    } catch {
+        return true;
+    }
 }

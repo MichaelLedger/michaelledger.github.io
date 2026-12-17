@@ -433,4 +433,20 @@
         </description>
         <cover>https://raw.githubusercontent.com/michaelledger/media/refs/heads/image/wallpaper/developer/coding_3.jpg</cover>
     </blog>
+    <blog location="developer-single.html">
+        <id>51</id>
+        <date>Dec 17, 2026</date>
+        <title>Export Mermaid diagrams from Markdown</title>
+        <description>
+        </description>
+        <cover>https://raw.githubusercontent.com/michaelledger/media/refs/heads/image/wallpaper/developer/coding_4.jpg</cover>
+    </blog>
+    <blog location="developer-single.html">
+        <id>52</id>
+        <date>Dec 17, 2026</date>
+        <title>Safari downloads an empty `wia` file during single sign-on</title>
+        <description>
+        </description>
+        <cover>https://raw.githubusercontent.com/michaelledger/media/refs/heads/image/wallpaper/developer/coding_5.jpg</cover>
+    </blog>
 </blogs>

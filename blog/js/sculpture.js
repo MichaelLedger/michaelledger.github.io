@@ -17,7 +17,7 @@ function createSculpture(stage) {
 		index: ['#101645','#1924ac','#2349fa','#386cff','#65ccff','#8c61f6'],
 		developer: ['#062733','#00535f','#00796a','#07a89a','#38dfb9','#56bdf1'],
 		academic: ['#3b1913','#8d3107','#d75d07','#fa8b1c','#ffcd54','#eb5f45'],
-		chinese: ['#481214','#92201c','#cf3120','#f4552c','#ff9562','#ffcc86'],
+		chinese: ['#640919','#9d0918','#ce1023','#f12635','#ff5152','#ff8981'],
 		japan: ['#420e38','#97123b','#eb245d','#ff5086','#ffad9e','#b943be'],
 		korean: ['#221254','#5021ae','#7c3af7','#a871fc','#e491fb','#60acff']
 	};
@@ -40,6 +40,7 @@ function createSculpture(stage) {
 	// 双龙戏珠 — two mirrored dragons and a pearl share the particle budget.
 	const pearlStart = count - 1760;
 	const perDragon = pearlStart / 2;
+	const goldDragon = ['#683500','#925000','#bc7900','#edae16','#ffd45c','#fff0ac'];
 	const pearlLayer = 16;
 	const phase = new Float32Array(perDragon);
 	function dragons() {
@@ -232,7 +233,7 @@ function createSculpture(stage) {
 		for (let j = 0; j < depths.length; j++) {
 			if (!depths[j].length) continue;
 			const shade = dark ? Math.min(5, 1 + Math.floor(j/3)) : Math.floor((15-j)/3);
-			ctx.fillStyle = colors[shade];
+			ctx.fillStyle = isDragon ? goldDragon[shade] : colors[shade];
 			if (j === pearlLayer) {
 				const x = projected[2*pearlStart], y = projected[2*pearlStart+1];
 				const radius = unit*.052;
@@ -244,7 +245,13 @@ function createSculpture(stage) {
 			}
 			ctx.globalAlpha = .52 + j*.029;
 			const size = unit * (.0028 + j*.00016) * (isDragon && j < pearlLayer ? 1.1 : 1);
+			// Each depth bucket retains the particle order of the two dragons.
+			let drawingGold = isDragon && j < pearlLayer;
 			for (const i of depths[j]) {
+				if (drawingGold && i >= perDragon) {
+					ctx.fillStyle = colors[shade];
+					drawingGold = false;
+				}
 				const wave = (i/strands + 120 - (time*32 % 120)) % 120;
 				const r = size * (wave < 5 ? 1.6 : 1 + scatter[i*3]*.22);
 				ctx.fillRect(projected[2*i]-r/2,projected[2*i+1]-r/2,r,r);

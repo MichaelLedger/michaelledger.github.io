@@ -15,10 +15,10 @@ function formatPostTitle(element, title) {
 
 	// Each section has a small illustration inside the same star chart.
 	const sections = {
-		index: ['English', 'M100 80v10m8-19v28m8-39v50m8-34v18m8-27v36m8-56v76m8-65v54m8-37v20m8-31v42m8-32v22m8-16v10'],
 		developer: ['Developer', 'M117 66 94 85l23 19m46-38 23 19-23 19m-12-50-22 62'],
 		academic: ['Academic', 'M78 110H202 M80 105C123 105 117 52 140 52S157 105 200 105 M140 116v-11m0-6v-8m0-6v-8m0-6v-8'],
 		chinese: ['Chinese'],
+		index: ['English', 'M100 80v10m8-19v28m8-39v50m8-34v18m8-27v36m8-56v76m8-65v54m8-37v20m8-31v42m8-32v22m8-16v10'],
 		// Mount Fuji and the rising sun.
 		japan: ['Japanese', 'M104 104Q124 87 133 65H147Q156 87 176 104ZM125 82L132 79 139 85 145 78 154 81M157 64a8 8 0 1 0 16 0 8 8 0 1 0-16 0'],
 		// Taegeuk and the four trigrams.

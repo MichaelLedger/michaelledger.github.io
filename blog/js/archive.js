@@ -279,7 +279,7 @@ function initArchive(symbol) {
 		const current = ++revision;
 		const [route, options] = location.hash.split('?');
 		const [slug, number] = route.split('/');
-		const active = links.find(link => link.hash === slug) || links[0];
+		const active = links.find(link => link.hash === slug) || links.find(link => link.dataset.section === 'index');
 		const changed = section !== active.dataset.section;
 		section = active.dataset.section;
 		hash = active.hash;

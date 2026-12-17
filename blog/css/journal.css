@@ -31,9 +31,11 @@ body[data-section="developer"] {
   --highlight: #5ee5c2;
 }
 body[data-section="chinese"] {
-  --accent: #aa3022;
-  --highlight: #ff9880;
+  --accent: #b31222;
+  --highlight: #ffd166;
+  --ornament: #b27a08;
 }
+body.dark-theme[data-section="chinese"] { --ornament: #ff4651; }
 body[data-section="japan"] {
   --accent: #b02259;
   --highlight: #ff9bbc;
@@ -588,6 +590,15 @@ button.random-post svg { width: 18px; height: 18px; }
   --cover-text: var(--heading-color);
 }
 .single[data-section] #fh5co-aside .subject { color: var(--link-color) !important; }
+body[data-section="chinese"] #fh5co-aside :is(.featured h1, #post-title) { color: var(--link-color) !important; }
+body[data-section="chinese"] .featured h1::after,
+body[data-section="chinese"] .sections a[aria-current]::after { background: var(--ornament); }
+body[data-section="chinese"] .star-chart .stars { color: var(--ornament); }
+body[data-section="chinese"] button.random-post {
+  background: var(--accent);
+  color: var(--highlight);
+}
+body[data-section="chinese"] button.random-post:hover { background: #920d1b; }
 .single[data-section] #fh5co-aside .star-chart { margin-bottom: 18px; }
 .single[data-section] #fh5co-aside .page-title h2 {
   font: 500 clamp(36px,4vw,70px)/1.08 var(--display);

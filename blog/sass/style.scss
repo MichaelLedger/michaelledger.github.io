@@ -520,6 +520,22 @@ h1, h2, h3, h4, h5, h6, figure {
 				}
 			}
 		};
+		@media screen and (max-width: $screen-sm) {
+			z-index: 13;
+			bottom: auto !important;
+			padding: 10px;
+			.single & {
+				width: auto;
+			}
+			ul li a {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 44px;
+				height: 44px;
+				font-size: 22px;
+			}
+		}
 	}
 }
 footer {

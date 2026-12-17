@@ -1,4 +1,13 @@
 (async function () {
+    function showYear(year) {
+        if (!year || year <= 2018) return;
+        document.querySelectorAll('[data-copyright-end]').forEach(function (end) {
+            end.textContent = '-' + year;
+        });
+    }
+
+    const localYear = new Date().getFullYear();
+    showYear(localYear);
     if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
     const src = document.currentScript.src;
 
@@ -6,19 +15,15 @@
         try {
             const response = await fetch(src, options);
             if (!response.ok) return;
-            const year = new Date(response.headers.get('Date') || '').getUTCFullYear();
-            if (year > 2018) return year;
+            return new Date(response.headers.get('Date') || '').getUTCFullYear();
         } catch {
             // A cache miss can reject instead of returning HTTP 504.
         }
     }
 
-    // Reuse the script response without contacting the server on a cache hit.
-    const year = await serverYear({ mode: 'same-origin', cache: 'only-if-cached' })
-        || await serverYear({ method: 'HEAD', cache: 'no-store' });
-    if (!year) return;
-
-    document.querySelectorAll('[data-copyright-end]').forEach(function (end) {
-        end.textContent = '-' + year;
-    });
+    // A cached response may be from last year.
+    const cachedYear = await serverYear({ mode: 'same-origin', cache: 'only-if-cached' });
+    if (cachedYear !== localYear) {
+        showYear(await serverYear({ method: 'HEAD', cache: 'no-store' }));
+    }
 })();

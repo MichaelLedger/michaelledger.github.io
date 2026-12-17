@@ -1,8 +1,9 @@
 // One document for all archives. The fragment also works on file: URLs.
-function initArchive(symbol) {
+function initArchive(symbol, defaultSection) {
 	'use strict';
 
 	const links = Array.from(document.querySelectorAll('.sections a'));
+	const defaultLink = links.find(link => link.dataset.section === defaultSection);
 	const art = document.querySelector('#fh5co-aside .star-chart');
 	const content = document.getElementById('blog-content');
 	const pagination = document.getElementById('pagination');
@@ -279,7 +280,7 @@ function initArchive(symbol) {
 		const current = ++revision;
 		const [route, options] = location.hash.split('?');
 		const [slug, number] = route.split('/');
-		const active = links.find(link => link.hash === slug) || links.find(link => link.dataset.section === 'index');
+		const active = links.find(link => link.hash === slug) || defaultLink;
 		const changed = section !== active.dataset.section;
 		section = active.dataset.section;
 		hash = active.hash;

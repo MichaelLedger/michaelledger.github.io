@@ -29,7 +29,8 @@ function formatPostTitle(element, title) {
 	};
 	const isArchive = document.body.classList.contains('archive');
 	const home = document.querySelector('#fh5co-aside nav a');
-	const archive = isArchive ? 'index' : home.getAttribute('href').replace('.html', '');
+	const defaultSection = 'developer';
+	const archive = isArchive ? defaultSection : home.getAttribute('href').replace('.html', '');
 	const key = location.pathname.endsWith('markdown_tools.html') ? 'markdown_tools' : archive;
 	const sectionHash = id => '#' + (id === 'index' ? 'english' : id);
 	const archiveURL = 'index.html' + sectionHash(archive);
@@ -72,7 +73,7 @@ function formatPostTitle(element, title) {
 		const bar = document.createElement('header');
 		bar.className = 'masthead';
 		bar.innerHTML = `<div class="mast-inner">
-			<a class="wordmark" href="${prefix}#english" target="_self">
+			<a class="wordmark" href="${prefix}${sectionHash(defaultSection)}" target="_self">
 				<svg viewBox="0 0 40 40" aria-hidden="true">${Array.from({length:12}, (_,i) =>
 					`<path transform="rotate(${30*i} 20 20)" d="M18 1h5l-1 14h-4z"/>`).join('')}</svg>Michael Ledger
 			</a>
@@ -92,7 +93,7 @@ function formatPostTitle(element, title) {
 	}
 	if (isArchive) {
 		$('.collection').prepend(art);
-		initArchive(symbol);
+		initArchive(symbol, defaultSection);
 	} else {
 		$('#fh5co-aside .overlay').after(art);
 		$('.page-title').prepend(`<a class="subject" href="${archiveURL}" target="_self">${sections[key][0]}</a>`);

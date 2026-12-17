@@ -45,6 +45,8 @@ body[data-section="korean"] {
   --highlight: #c5a4ff;
 }
 body[data-section] {
+  /* Keep the negative-z particle layer above the body's own background. */
+  isolation: isolate;
   --background-color: #f6f5f2;
   --cover-base: var(--background-color);
   --cover-text: var(--heading-color);

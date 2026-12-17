@@ -38,7 +38,11 @@
     } else {
       document.body.classList.remove('dark-theme');
     }
-    updateMetaThemeColor(getComputedStyle(document.body).getPropertyValue('--background-color').trim());
+    // Paint the landscape safe areas outside the body in Safari.
+    const background = getComputedStyle(document.body).getPropertyValue('--background-color').trim();
+    document.documentElement.style.backgroundColor = background;
+    document.documentElement.style.colorScheme = theme;
+    updateMetaThemeColor(background);
     
     // Update UI elements like images that might need to change with theme
     updateUIForTheme(theme);

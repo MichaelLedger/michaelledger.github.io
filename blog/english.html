@@ -54,6 +54,7 @@
 
 	<link type="text/css" href="css/canvas-particle.css" rel="stylesheet" />
     <base target="_blank">
+	<link rel="stylesheet" href="css/journal.css">
 	</head>
 	<body class="single">
 
@@ -730,10 +731,10 @@
               var coverFullDisplayHeight = coverWidth / this.width * this.height;
               // console.log('coverFullDisplayHeight:' + coverFullDisplayHeight);
               //动画偏移量=图片显示高度-封面组件高度
-              var param = coverFullDisplayHeight - coverHeight;
+              var param = Math.max(0, coverFullDisplayHeight - coverHeight);
               // var param = coverFullDisplayHeight;
               // console.log('param:' + param);
-              var style = document.styleSheets[0];
+              var style = document.querySelector('link[href="css/journal.css"]').sheet;
 
               if (window.addCount > 0) {
 	              //Avoid redundant insert rules
@@ -897,8 +898,7 @@
     </script>
 
     <script type="text/javascript">
-        console.log('showLive2d:', showLive2d)
-        if (showLive2d) {
+        if (Window.showLive2d) {
             // 验证方法  
             function check(){  
                 // console.log('check',self.document.URL.indexOf("baidu")>=0); 

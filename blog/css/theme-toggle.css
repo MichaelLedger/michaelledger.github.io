@@ -103,22 +103,10 @@ body.dark-theme #fh5co-main-content {
   color: var(--text-color) !important;
 }
 
-/* Extra specific selector for single post pages (developer-single.html) */
-body.dark-theme.single #fh5co-main-content,
-body.single.dark-theme #fh5co-main-content {
-  background-color: #1a1a1a !important; /* Hard-coded dark background as fallback */
-}
-
 /* Fix for the container div in dark mode */
 body.dark-theme .container {
   background-color: var(--background-color) !important;
   color: var(--text-color) !important;
-}
-
-/* Explicit styling for container in single posts */
-body.dark-theme.single .container,
-body.single.dark-theme .container {
-  background-color: #1a1a1a !important;
 }
 
 .fh5co-post {

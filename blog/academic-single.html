@@ -56,7 +56,6 @@
 	<!-- online -->
 	<!-- <script src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/latest.js?config=TeX-MML-AM_CHTML' async></script> -->
 	<!-- offline -->
-	<script src='../public/mathjax/MathJax-2.7.6/latest.js?config=TeX-MML-AM_CHTML' async></script>
 	<!-- <script type="text/x-mathjax-config">
 	    MathJax.Hub.Config({
            showProcessingMessages: true,
@@ -76,6 +75,8 @@
 	</script> -->
 	<script type="text/javascript">
 		window.MathJax = {
+			skipStartupTypeset: true,
+			messageStyle: "none",
 			extensions: ["tex2jax.js"],
 			tex2jax: {
 				inlineMath: [ ['$','$'], ["\\(","\\)"] ], 
@@ -87,7 +88,10 @@
            }
 		};
 	</script>
+	<script defer src="../public/mathjax/MathJax-2.7.6/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+	<script defer src="js/probability.js"></script>
     <base target="_blank">
+	<link rel="stylesheet" href="css/journal.css">
 	</head>
 	<body class="single">
 
@@ -339,14 +343,13 @@
 						// document.all[divIdentifier].innerHTML = content;
 						// document.getElementById(divIdentifier).innerHTML = content;
 						$("#" + divIdentifier).html(audioHtmlStr + textHtmlStr_New);// 使用jQuery
-						editormd.markdownToHTML("markdown-view", {
-                            markdown: markdown_new,
-							tex: true
-                        });
-						editormd.katexURL = {
-							js  : "../public/markdown-editor/lib/KaTeX/0.3.0/katex.min",  // default: //cdnjs.cloudflare.com/ajax/libs/KaTeX/0.3.0/katex.min
-							css : "../public/markdown-editor/lib/KaTeX/0.3.0/katex.min"   // default: //cdnjs.cloudflare.com/ajax/libs/KaTeX/0.3.0/katex.min
-						};	
+						editormd.markdownToHTML("markdown-view", { markdown: markdown_new });
+						// Editor.md removes the delimiters from display math and fenced math.
+						const view = document.getElementById("markdown-view");
+						view.querySelectorAll(".editormd-tex").forEach(node => {
+							node.textContent = node.matches("p") ? "\\[" + node.textContent + "\\]" : "\\(" + node.textContent + "\\)";
+						});
+						if (window.MathJax?.Hub) MathJax.Hub.Queue(["Typeset", MathJax.Hub, view]);
 						$("#" + "fh5co-aside").css({"background-image" : "url("+ data.cover + ")"});
 						$("#" + "post-date").html(data.date);
 						$("#" + "post-title").html(data.title);
@@ -382,6 +385,7 @@
 							$("#" + "next-post-title").html(data.title);
 						}						
 						finishArticle(data.title);
+						if (data.id === "4") addProbabilityChart(view);
 						break;
 					}
 				}

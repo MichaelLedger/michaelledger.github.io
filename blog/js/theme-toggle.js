@@ -2,6 +2,10 @@
 (function() {
   'use strict';
 
+  const themeToggle = document.createElement('button');
+  themeToggle.type = 'button';
+  themeToggle.className = 'theme-toggle';
+
   // Check for saved theme preference or use the system preference
   function getThemePreference() {
     const savedTheme = localStorage.getItem('theme');
@@ -16,6 +20,9 @@
 
   // Apply the theme with a visual transition effect
   function applyTheme(theme, animate = true) {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    themeToggle.setAttribute('aria-label', 'Switch to ' + next + ' mode');
+
     // Add transition class if animation is requested
     if (animate) {
       document.body.classList.add('theme-transition');
@@ -28,11 +35,10 @@
     
     if (theme === 'dark') {
       document.body.classList.add('dark-theme');
-      updateMetaThemeColor('#1a1a1a'); // Update theme-color meta tag for dark mode
     } else {
       document.body.classList.remove('dark-theme');
-      updateMetaThemeColor('#ffffff'); // Update theme-color meta tag for light mode
     }
+    updateMetaThemeColor(getComputedStyle(document.body).getPropertyValue('--background-color').trim());
     
     // Update UI elements like images that might need to change with theme
     updateUIForTheme(theme);
@@ -188,10 +194,8 @@
     const currentTheme = document.body.classList.contains('dark-theme') ? 'dark' : 'light';
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
     
-    // Add ripple effect to the toggle button
-    addRippleEffect(this);
-    
     applyTheme(newTheme, true);
+    addRippleEffect(this);
   }
   
   // Add a ripple effect to the button when clicked
@@ -243,25 +247,8 @@
     // Add ripple styles
     addRippleStyles();
     
-    // Create the toggle button
-    const themeToggle = document.createElement('div');
-    themeToggle.className = 'theme-toggle';
-    themeToggle.setAttribute('title', 'Toggle dark/light mode');
-    themeToggle.setAttribute('aria-label', 'Toggle dark/light mode');
-    themeToggle.setAttribute('role', 'button');
-    themeToggle.setAttribute('tabindex', '0');
-    document.body.appendChild(themeToggle);
-    
-    // Add click event
+    document.body.prepend(themeToggle);
     themeToggle.addEventListener('click', toggleTheme);
-    
-    // Also allow keyboard activation
-    themeToggle.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggleTheme.call(this);
-      }
-    });
     
     // Apply initial theme without animation on first load
     applyTheme(getThemePreference(), false);

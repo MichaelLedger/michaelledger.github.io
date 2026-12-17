@@ -54,6 +54,7 @@
 
 	<link type="text/css" href="css/canvas-particle.css" rel="stylesheet" />
     <base target="_blank">
+	<link rel="stylesheet" href="css/journal.css">
 	</head>
 	<body class="single">
 
@@ -203,53 +204,12 @@
 							container.style.color = isDarkTheme ? '#c5c5c5' : '';
 							container.style.boxShadow = isDarkTheme ? '0 0 10px rgba(0, 0, 0, 0.2)' : '';
 						});
-						
-						// Reinitialize mouse click effect
-						reinitializeMouseClickEffect();
-						
-						// Reinitialize fish container
-						reinitializeFishContainer();
 					}
 				});
 			});
 			
 			// Start observing the body element for class changes
 			observer.observe(document.body, { attributes: true });
-			
-			// Function to reinitialize mouse click effect
-			function reinitializeMouseClickEffect() {
-				// Remove any existing canvas elements
-				document.querySelectorAll('canvas').forEach(function(canvas) {
-					if (canvas.style.position === 'fixed' && canvas.style.pointerEvents === 'none') {
-						canvas.remove();
-					}
-				});
-				
-				// Reinitialize by loading the script again
-				const script = document.createElement('script');
-				script.src = 'js/mouse-click.js';
-				script.onload = function() {
-					console.log('Mouse click effect reinitialized');
-				};
-				document.body.appendChild(script);
-			}
-			
-			// Function to reinitialize fish container
-			function reinitializeFishContainer() {
-				// Check if fish container exists
-				if ($('#jsi-flying-fish-container').length > 0) {
-					// Clear previous container contents
-					$('#jsi-flying-fish-container').empty();
-					
-					// Load fish.js again to reinitialize
-					const script = document.createElement('script');
-					script.src = 'js/fish.js';
-					script.onload = function() {
-						console.log('Fish container reinitialized');
-					};
-					document.body.appendChild(script);
-				}
-			}
 			
 			// Apply styles immediately if page loads in dark mode
 			if (document.body.classList.contains('dark-theme')) {
@@ -265,12 +225,6 @@
 					postContent.style.backgroundColor = '#222';
 					postContent.style.color = '#c5c5c5';
 				}
-				
-				// Initialize effects in dark mode
-				setTimeout(function() {
-					reinitializeMouseClickEffect();
-					reinitializeFishContainer();
-				}, 500);
 			}
 		});
 	</script>
@@ -374,14 +328,12 @@
 						// document.all[divIdentifier].innerHTML = content;
 						// document.getElementById(divIdentifier).innerHTML = content;
 						$("#" + divIdentifier).html(audioHtmlStr + textHtmlStr);// 使用jQuery
+                        const katexPath = "../public/markdown-editor/lib/KaTeX/0.3.0/katex.min";
+                        editormd.katexURL = { js: katexPath, css: katexPath };
                         editormd.markdownToHTML("markdown-view", {
                             markdown: data.content,
                             tex: true
                         });
-                        editormd.katexURL = {
-							js  : "../public/markdown-editor/lib/KaTeX/0.3.0/katex.min",  // default: //cdnjs.cloudflare.com/ajax/libs/KaTeX/0.3.0/katex.min
-							css : "../public/markdown-editor/lib/KaTeX/0.3.0/katex.min"   // default: //cdnjs.cloudflare.com/ajax/libs/KaTeX/0.3.0/katex.min
-						};	
 						$("#" + "fh5co-aside").css({"background-image" : "url("+ data.cover + ")"});
 						$("#" + "post-date").html(data.date);
 						$("#" + "post-title").html(data.title);
@@ -890,10 +842,10 @@
               var coverFullDisplayHeight = coverWidth / this.width * this.height;
               // console.log('coverFullDisplayHeight:' + coverFullDisplayHeight);
               //动画偏移量=图片显示高度-封面组件高度
-              var param = coverFullDisplayHeight - coverHeight;
+              var param = Math.max(0, coverFullDisplayHeight - coverHeight);
               // var param = coverFullDisplayHeight;
               // console.log('param:' + param);
-              var style = document.styleSheets[0];
+              var style = document.querySelector('link[href="css/journal.css"]').sheet;
 
               if (window.addCount > 0) {
 	              //Avoid redundant insert rules

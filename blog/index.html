@@ -48,6 +48,7 @@
 
 	<link type="text/css" href="css/canvas-particle.css" rel="stylesheet" />
 
+	<link rel="stylesheet" href="css/journal.css">
 	</head>
 	<body onload=hideLoading()>
 
@@ -160,6 +161,7 @@
 			
 			// Function to reinitialize mouse click effect
 			function reinitializeMouseClickEffect() {
+				if (document.querySelector('script[src="js/mouse-click.js"]')) return;
 				// Remove any existing canvas elements
 				document.querySelectorAll('canvas').forEach(function(canvas) {
 					if (canvas.style.position === 'fixed' && canvas.style.pointerEvents === 'none') {

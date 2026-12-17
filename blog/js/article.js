@@ -72,30 +72,40 @@ function renderComments(title) {
 
     // The Worker accepts OAuth returns only to the published blog.
     const canSignIn = location.origin === "https://michaelledger.github.io";
-    if (!canSignIn) {
-        // Without a proxy Gitalk can read public issues. Let GitHub handle posting.
-        const observer = new MutationObserver(() => {
-            const empty = host.querySelector(".gt-no-init");
-            const thread = host.querySelector(".gt-link-counts");
-            if (!empty && !thread && !host.querySelector(".gt-error")) return;
-            observer.disconnect();
+    const issues = "https://github.com/" + owner + "/" + repo + "/issues";
+    const observer = new MutationObserver(() => {
+        const empty = host.querySelector(".gt-no-init");
+        const thread = host.querySelector(".gt-link-counts");
+        if (!empty && !thread && !host.querySelector(".gt-error")) return;
+        observer.disconnect();
+        if (canSignIn && !empty) return;
 
-            const link = document.createElement("a");
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
+        const link = document.createElement("a");
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.href = issues + "?q=label:Gitalk+label:" + id;
+        if (canSignIn) {
+            // Gitalk 2 beta renders a Discussions anchor as text, even in Issues mode.
+            const english = category === "english";
+            link.textContent = english ? "GitHub issue" : "GitHub Issue";
+            empty.querySelector("p")?.replaceChildren(
+                english ? "No matching " : "未找到与本文关联的 ", link,
+                english ? " was found for this article." : "。"
+            );
+        } else {
+            // Without a proxy Gitalk can read public issues. Let GitHub handle posting.
             link.textContent = "Comment on GitHub";
             if (empty) {
                 const params = new URLSearchParams({ title, body, labels: "Gitalk," + id });
-                link.href = "https://github.com/" + owner + "/" + repo + "/issues/new?" + params;
+                link.href = issues + "/new?" + params;
                 empty.replaceChildren(link);
             } else {
-                link.href = thread ? thread.href :
-                    "https://github.com/" + owner + "/" + repo + "/issues?q=label:" + id;
+                if (thread) link.href = thread.href;
                 host.append(link);
             }
-        });
-        observer.observe(host, { childList: true, subtree: true });
-    }
+        }
+    });
+    observer.observe(host, { childList: true, subtree: true });
 
     new Gitalk({
         ...(canSignIn ? gitalkAuth : { clientID: "" }),

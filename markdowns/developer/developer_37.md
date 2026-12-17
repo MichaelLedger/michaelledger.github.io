@@ -26,7 +26,7 @@ A direct `git clone https://github.com/owner/repo` of one repo can finish quickl
 
 > **Tested and confirmed working.** `swift package config set-mirror` (section 1c below) did **not** work reliably in practice -- especially with local paths and packages that have Git submodules. The approach that **does** work is `git config --global url.*.insteadOf`, which operates at the Git transport level and handles both the main repo and submodule redirects.
 
-See [section 1b](#1b-local-overrides-alternatives-to-set-mirror-with-a-local-path) for the full step-by-step setup.
+See [section 1b](#1b-local-overrides-what-actually-works) for the full step-by-step setup.
 
 ---
 
@@ -34,7 +34,7 @@ See [section 1b](#1b-local-overrides-alternatives-to-set-mirror-with-a-local-pat
 
 SPM supports **dependency mirroring**: you tell it to fetch a package from a different URL instead of the original.
 
-> **Warning -- `set-mirror` was unreliable in our testing.** Local path mirrors don't work (SPM treats the path as a remote URL). Even remote URL mirrors may not cover submodule fetches. If `set-mirror` doesn't work for you, skip to [section 1b](#1b-local-overrides-alternatives-to-set-mirror-with-a-local-path) and use `git config insteadOf` instead.
+> **Warning -- `set-mirror` was unreliable in our testing.** Local path mirrors don't work (SPM treats the path as a remote URL). Even remote URL mirrors may not cover submodule fetches. If `set-mirror` doesn't work for you, skip to [section 1b](#1b-local-overrides-what-actually-works) and use `git config insteadOf` instead.
 
 ```bash
 # Run from your project directory (where Package.swift lives)
@@ -120,7 +120,7 @@ SPM **does not mirror submodules**. Only the main repo URL is redirected. If the
 
 **What you can do:**
 
-1. **Redirect submodule URLs with `insteadOf`** (see [Option B in section 1b](#option-b-git-config-urlinsteadof-works-with--scmprovider-system)). This is the most effective approach: add `insteadOf` rules for every submodule URL so Git fetches them from local disk too. For swift-h3, you need to redirect both `https://github.com/JeremyEspresso/swift-h3` *and* `https://github.com/uber/h3` (the submodule).
+1. **Redirect submodule URLs with `insteadOf`** (see [Option B in section 1b](#option-b-git-config-url-insteadof-recommended-confirmed-working)). This is the most effective approach: add `insteadOf` rules for every submodule URL so Git fetches them from local disk too. For swift-h3, you need to redirect both `https://github.com/JeremyEspresso/swift-h3` *and* `https://github.com/uber/h3` (the submodule).
 2. **Use a proxy** (section 2) so all Git traffic, including submodule fetches, goes through a faster route.
 3. **Pre-fill the local clone with submodules** so the checkout is complete before SPM uses it:
    ```bash

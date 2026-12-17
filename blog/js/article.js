@@ -1,0 +1,108 @@
+// Keep the article in the query string and leave the fragment for native links.
+function legacyArticleURL() {
+    const url = new URL(location.href);
+    const legacy = new URLSearchParams(url.hash.slice(1));
+    const id = legacy.get("id");
+    if (/^\d+$/.test(id)) {
+        url.searchParams.set("id", id);
+        url.hash = legacy.get("section") || "";
+    } else if (!url.searchParams.has("id") && url.pathname.endsWith("/developer-single.html")
+            && url.hash === "#create-the-files") {
+        // The original link from post 51 was shared without its article ID.
+        url.searchParams.set("id", "51");
+    } else {
+        return null;
+    }
+    return url;
+}
+
+const legacyURL = legacyArticleURL();
+if (legacyURL) history.replaceState(history.state, "", legacyURL);
+const articleId = new URLSearchParams(location.search).get("id");
+
+window.addEventListener("hashchange", () => {
+    const url = legacyArticleURL();
+    if (url) location.replace(url);
+});
+
+function finishArticle(title) {
+    const content = document.getElementById("english-content");
+    content.querySelectorAll('a[href^="#"]').forEach(link => {
+        link.target = "_self";
+    });
+
+    // Preserve Editor.md's own heading IDs and add readable section aliases.
+    content.querySelectorAll("h1,h2,h3,h4,h5,h6").forEach(heading => {
+        const anchor = heading.querySelector(".reference-link") || heading;
+        const slug = heading.textContent.trim().toLowerCase()
+            .replace(/[^\p{L}\p{M}\p{N}_]+/gu, "-").replace(/^-|-$/g, "");
+        if (!slug || anchor.id) return;
+        let id = slug;
+        let suffix = 1;
+        while (document.getElementById(id)) id = slug + "-" + suffix++;
+        anchor.id = id;
+    });
+
+    // Markdown loads asynchronously, after the browser's initial anchor lookup.
+    let section = location.hash.slice(1);
+    try {
+        section = decodeURIComponent(section);
+    } catch {
+        // A literal percent sign is valid in an element ID.
+    }
+    const target = document.getElementById(section);
+    if (target && content.contains(target)) target.scrollIntoView();
+
+    renderComments(title);
+}
+
+// Only public GitHub App settings belong here. Keep credentials on the Worker.
+const gitalkAuth = {
+    clientID: "Iv23li0hAgDRodcfDvfT",
+    proxy: "https://gitalk-proxy.michaelledger.workers.dev"
+};
+
+function renderComments(title) {
+    const owner = "MichaelLedger";
+    const repo = "michaelledger.github.io";
+    const category = location.pathname.split("/").pop().replace(/(-single)?\.html$/, "");
+    const id = category + "-" + articleId;
+    const body = location.origin + location.pathname + "?id=" + articleId;
+    const host = document.getElementById("gitalk-container");
+
+    // The Worker accepts OAuth returns only to the published blog.
+    const canSignIn = location.origin === "https://michaelledger.github.io";
+    if (!canSignIn) {
+        // Without a proxy Gitalk can read public issues. Let GitHub handle posting.
+        const observer = new MutationObserver(() => {
+            const empty = host.querySelector(".gt-no-init");
+            const thread = host.querySelector(".gt-link-counts");
+            if (!empty && !thread && !host.querySelector(".gt-error")) return;
+            observer.disconnect();
+
+            const link = document.createElement("a");
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Comment on GitHub";
+            if (empty) {
+                const params = new URLSearchParams({ title, body, labels: "Gitalk," + id });
+                link.href = "https://github.com/" + owner + "/" + repo + "/issues/new?" + params;
+                empty.replaceChildren(link);
+            } else {
+                link.href = thread ? thread.href :
+                    "https://github.com/" + owner + "/" + repo + "/issues?q=label:" + id;
+                host.append(link);
+            }
+        });
+        observer.observe(host, { childList: true, subtree: true });
+    }
+
+    new Gitalk({
+        ...(canSignIn ? gitalkAuth : { clientID: "" }),
+        owner, repo, id, title, body,
+        admin: [owner],
+        backend: "issues",
+        language: category === "english" ? "en" : "zh-CN",
+        minimizable: false
+    }).render(host);
+}

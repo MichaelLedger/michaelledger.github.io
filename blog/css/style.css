@@ -350,6 +350,12 @@ h1, h2, h3, h4, h5, h6, figure {
   color: #fff !important;
 }
 
+#gitalk-container {
+  max-width: 960px;
+  margin: 0 auto 32px;
+  padding: 0 16px;
+}
+
 .fh5co-navigation .prev {
   -webkit-transition: 0.5s;
   -o-transition: 0.5s;

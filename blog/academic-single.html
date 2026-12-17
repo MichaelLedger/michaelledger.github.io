@@ -46,12 +46,9 @@
 	<!-- https://github.com/showdownjs/showdown -->
 	<!-- <script src="../public/showdown/dist/showdown.min.js"></script> -->
 
-	<!-- Gitalk is a modern comment component based on Github Issue and Preact. https://gitalk.github.io -->
-	<!-- <link rel="stylesheet" href="../gitalk/gitalk.css"> -->
-
-	<!-- <script src="../gitalk/gitalk.min.js"></script> -->
-	<!-- Gitalk md5加密 clientID & ClientSecret -->
-	<!-- <script src="../gitalk/md5.min.js "></script> -->
+	<link rel="stylesheet" href="../gitalk/gitalk.css?v=2.0.0-beta.2">
+	<script src="../gitalk/gitalk.min.js?v=2.0.0-beta.2"></script>
+	<script src="js/article.js"></script>
 
 	<link type="text/css" href="css/canvas-particle.css" rel="stylesheet" />
 
@@ -122,7 +119,7 @@
 		</div>
 	</div>
 
-	<!-- <div id="gitalk-container"></div> -->
+	<div id="gitalk-container"></div>
 
 	<div class="fh5co-navigation">
 		<div class="fh5co-cover prev fh5co-cover-sm" id="previous-post-cover" style="background-image: url()">
@@ -243,9 +240,9 @@
                         blog["content"] = markdownContent;
                         dataList.push(blog);                        
                     });
-                    // '#'不会触发MathJax刷新导致数学公式需要刷新页面才能正常显示，故使用'?'
-                    var englishId = getQueryString("id");
-					fetchDetailData("english-content", englishId);
+                    if (dataList.some(post => post.id === articleId)) {
+                        fetchDetailData("english-content", articleId);
+                    }
                    
                    // 解决 MathJax 与 Markdown 的冲突 https://liam.page/2015/09/09/fix-conflict-between-mathjax-and-markdown/
                   // 这里，我们用正则表达式匹配了 <code> 标签内的美元符号，然后将 <code> 标签替换成 <span class=hpl_mathjax_inline> 标签，最后调用 MathJax.Hub.Queue 处理数学公式。经过这样一番处理，This is an example: `$f_i = f_{i + 1}$` 就可以被正确处理了。
@@ -272,22 +269,6 @@
 		})
 	</script>
 
-	<!-- <script type="text/javascript">
-		$(document).ready(function() {
-			const gitalk = new Gitalk({
-				  clientID: '0601261d21cac3d14073',
-				  clientSecret: '5efe7409ca9ad2f0975942b41e8fb60d6970931c',
-				  repo: 'MichaelLedger.github.io',
-				  owner: 'MichaelLedger',
-				  admin: ['MichaelLedger'],
-				  id: location.pathname,      // Ensure uniqueness and length less than 50
-				  distractionFreeMode: false,  // Facebook-like distraction free mode
-				  language: 'zh-CN'
-			})
-
-			gitalk.render('gitalk-container')
-		})
-	</script> -->
     
     <!-- 加载和配置MathJax https://mathjax-chinese-doc.readthedocs.io/en/latest/configuration.html#mathjax -->
    <!--  <script type="text/x-mathjax-config">
@@ -308,19 +289,6 @@
            isMathjaxConfig: true,
         }); 
     </script> -->
-
-	<!-- Gitalk 回调地址会自动去除'?'，故改用'#' 而修改hash不会刷新页面，需要监听锚部分的修改事件-->
-	<script type="text/javascript">
-		document.getElementsByTagName("BODY")[0].onhashchange = function() { hashChangedFunction()};
-		function hashChangedFunction() {
-		    // alert("锚部分已修改！");
-		    // 手动滚动到顶部
-		    document.body.scrollTop = 0;
-		    // Gitalk 回调地址会自动去除'?'，故改用'#'
-            var englishId = getHashString("id");
-			fetchDetailData("english-content", englishId);
-		}
-	</script>
 
 	<script type="text/javascript">
 			function fetchDetailData(divIdentifier, englishId) {
@@ -412,28 +380,13 @@
 							$("#" + "next-post-location").attr("href", data.location);
 							$("#" + "next-post-title").html(data.title);
 						}						
+						finishArticle(data.title);
 						break;
 					}
 				}
 				addCodeCopyBtn();
 			}
 
-			function getQueryString(name) {
-			  var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)', 'i');
-			  var r = window.location.search.substr(1).match(reg);
-			  if (r != null) {
-			    return unescape(r[2]);
-			  }
-			  return null;
-			}
-			function getHashString(name) {
-			  var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)', 'i');
-			  var r = window.location.hash.substr(1).match(reg);
-			  if (r != null) {
-			    return unescape(r[2]);
-			  }
-			  return null;
-			}
 			function convertMarkdownToHtml(markdownStr){
 			    //console.log('before:\n'+ markdownStr);
 
@@ -660,7 +613,6 @@
 	});
 	</script>
 
-	<script src="../gitalk/getmd5.js"></script>
 	</script>
 	
 	<div id="page_end_html">

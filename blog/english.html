@@ -48,11 +48,9 @@
 	<!-- https://github.com/showdownjs/showdown -->
 	<!-- <script src="../public/showdown/dist/showdown.min.js"></script> -->
 
-	<!-- Gitalk is a modern comment component based on Github Issue and Preact. https://gitalk.github.io -->
-	<link rel="stylesheet" href="../gitalk/gitalk.css">
-	<script src="../gitalk/gitalk.min.js"></script>
-	<!-- Gitalk md5加密 clientID & ClientSecret -->
-	<script src="../gitalk/md5.min.js "></script>
+	<link rel="stylesheet" href="../gitalk/gitalk.css?v=2.0.0-beta.2">
+	<script src="../gitalk/gitalk.min.js?v=2.0.0-beta.2"></script>
+	<script src="js/article.js"></script>
 
 	<link type="text/css" href="css/canvas-particle.css" rel="stylesheet" />
     <base target="_blank">
@@ -89,7 +87,7 @@
 		</div>
 	</div>
 
-	<!-- <div id="gitalk-container"></div> -->
+	<div id="gitalk-container"></div>
 
 	<div class="fh5co-navigation">
 		<div class="fh5co-cover prev fh5co-cover-sm" id="previous-post-cover" style="background-image: url()">
@@ -197,8 +195,7 @@
 
                         var blog = {};
                         if (location.indexOf("english.html") != -1) {
-                        	// Gitalk 回调地址会自动去除'?'，故改用'#'
-                        	blog["location"] = location + "#id=" + id_value;
+                            blog["location"] = location + "?id=" + id_value;
                         } else {
                         	blog["location"] = location;
                         }
@@ -212,56 +209,12 @@
                         blog["content"] = markdownContent;
                         dataList.push(blog);                        
                     });
-                    // Gitalk 回调地址会自动去除'?'，故改用'#'
-                    var englishId = getHashString("id");
-					fetchDetailData("english-content", englishId);
+                    if (dataList.some(post => post.id === articleId)) {
+                        fetchDetailData("english-content", articleId);
+                    }
                 }
             });
 		})
-	</script>
-
-<!-- 	<script type="text/javascript">
-		$(document).ready(function() {
-			const gitalk = new Gitalk({
-				  clientID: '3423b73b29f74a75e453',
-				  clientSecret: 'dfb9324cec7487fc0518094153b119a0644b2d69',
-				  repo: 'MichaelLedger.github.io',
-				  owner: 'MichaelLedger',
-				  admin: ['MichaelLedger'],
-				  id: location.pathname,      // Ensure uniqueness and length less than 50
-				  distractionFreeMode: false,  // Facebook-like distraction free mode
-				  language: 'en' // [en, zh-CN, zh-TW, es-ES, fr, ru]
-			})
-
-			gitalk.render('gitalk-container')
-		})
-	</script> -->
-
-	<!-- Gitalk 回调地址会自动去除'?'，故改用'#' 而修改hash不会刷新页面，需要监听锚部分的修改事件-->
-	<script type="text/javascript">
-		document.getElementsByTagName("BODY")[0].onhashchange = function() { hashChangedFunction()};
-		function hashChangedFunction() {
-		    // alert("锚部分已修改！");
-		    
-		    // Gitalk 回调地址会自动去除'?'，故改用'#'
-            var englishId = getHashString("id");
-			fetchDetailData("english-content", englishId);
-
-			// 手动滚动到顶部
-		    // document.body.scrollTop = 0;
-
-		    //保证刷新后能滚动到准确的顶部位置
-		    $('html,body').animate({scrollTop: 0}, 0);
-
-		    autoScrollCover();
-
-		    autoPlayMusic();
-
-		 // var $objTr = $("#page-title"); //找到要定位的地方 tr 
-		 // // $objTr.css("background-color","lightgray"); //设置要定位地方的css 
-		 // var objTr = $objTr[0]; //转化为dom对象 
-		 // $("#page").animate({scrollTop:objTr.offsetTop},"slow"); //定位tr 
-		}
 	</script>
 
 	<script type="text/javascript">
@@ -366,6 +319,7 @@
 							$("#" + "next-post-location").attr("href", data.location);
 							$("#" + "next-post-title").html(data.title);
 						}						
+						finishArticle(data.title);
 						break;
 					}
 				}
@@ -450,22 +404,6 @@
                 }, false);
                 
                 
-			}
-			function getQueryString(name) {
-			  var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)', 'i');
-			  var r = window.location.search.substr(1).match(reg);
-			  if (r != null) {
-			    return unescape(r[2]);
-			  }
-			  return null;
-			}
-			function getHashString(name) {
-			  var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)', 'i');
-			  var r = window.location.hash.substr(1).match(reg);
-			  if (r != null) {
-			    return unescape(r[2]);
-			  }
-			  return null;
 			}
 			function convertMarkdownToHtml(markdownStr){
 				// showdown
@@ -957,7 +895,6 @@
         // stopShowHideCycle();
     </script>
 
-    <script src="../gitalk/getmd5.js"></script>
     <script type="text/javascript">
         console.log('showLive2d:', showLive2d)
         if (showLive2d) {

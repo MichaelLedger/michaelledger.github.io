@@ -31,7 +31,7 @@
         <description>
             iOS代码重构 : Refactoring - 改善既有代码的设计
         </description>
-        <cover>https://raw.githubusercontent.com/michaelledger/media/refs/heads/image/developer/refactoring/1.png</cover>
+        <cover>images/refactoring.svg</cover>
         
     </blog>
     <blog location="developer-single.html">

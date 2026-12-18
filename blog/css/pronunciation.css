@@ -1,0 +1,72 @@
+.lesson {
+    --accent: #116b62;
+    color: #222c35;
+    font: 16px/1.6 system-ui, sans-serif;
+    letter-spacing: normal;
+}
+.lesson nav { display: flex; justify-content: space-between; }
+.lesson a { color: var(--accent); }
+.lesson h1 { margin: 24px 0 0; font-size: clamp(26px, 5vw, 40px); }
+.lesson h2 { margin: 24px 0 10px; font-size: 18px; }
+.lesson p { margin: 8px 0; }
+.lesson [role="alert"] { color: #ae291c; }
+.lesson button {
+    font: inherit;
+    color: inherit;
+    background: white;
+    border: 1px solid #cfd7dc;
+    border-radius: 10px;
+    padding: 8px 0;
+    min-height: 44px;
+    cursor: pointer;
+}
+.lesson button:hover { border-color: var(--accent); color: var(--accent); }
+.lesson button[aria-pressed="true"], #replay { background: var(--accent); color: white; }
+.lesson button:focus-visible { outline: 3px solid #bc7300; outline-offset: 1px; }
+.sounds {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(4px, 1vw, 10px);
+    font-size: clamp(20px, 4vw, 26px);
+    line-height: 1.3;
+}
+#hangul { width: min(92%, 860px); margin: 32px auto; }
+@media (min-width: 370px) {
+    #hangul .sounds { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+@media (min-height: 580px) {
+    .syllable { position: sticky; top: 0; }
+    #hangul button { scroll-margin-top: 160px; }
+}
+.syllable {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(4px, 2vw, 22px);
+    margin-top: 20px;
+    padding: 18px 0;
+    background: #e6f4f0;
+    border-radius: 18px;
+}
+.syllable img { width: min(21vw, 110px); aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply; }
+#replay { width: min(24vw, 120px); }
+#replay strong { display: block; font-size: clamp(30px, 7vw, 48px); line-height: 1.25; }
+#vowel { margin-top: 12px; padding-inline: 16px; }
+
+.body_bg .warp_bg { width: min(94%, 990px); }
+.warp_bg img { max-width: 100%; height: auto; }
+#kana { --accent: #9d3d34; }
+#kana small { display: block; font-size: .75em; }
+.contracted { grid-template-columns: repeat(6, minmax(0, 1fr)); font-size: clamp(16px, 4vw, 24px); }
+@media (max-width: 640px) {
+    .sound_title1 { width: 100%; background: none; padding: 0; margin-bottom: 8px; }
+    .sound_title1 .title_ot {
+        width: 50%;
+        text-align: center;
+        font-size: clamp(16px, 4vw, 24px);
+        background: none;
+        padding: 0;
+        letter-spacing: normal;
+    }
+    .sound_title1 .title_cur { border-bottom: 2px solid; }
+}

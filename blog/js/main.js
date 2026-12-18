@@ -66,46 +66,34 @@ function formatPostTitle(element, title) {
 		<path class="stars" fill="currentColor" d="M48 23q0 12 10 12-10 0-10 12 0-12-10-12 10 0 10-12M230 122l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM73 16v8m-4-4h8m130 128v8m-4-4h8"/>
 		<g class="section-mark">${symbol(key)}</g>
 	</svg>`;
-	if (key !== 'markdown_tools') {
-		const prefix = isArchive ? '' : 'index.html';
+	if (isArchive) {
 		const links = Object.entries(sections).filter(([id]) => id !== 'markdown_tools')
-			.map(([id, [name]]) => `<a href="${prefix}${sectionHash(id)}" target="_self" data-section="${id}"${id === key ? ' aria-current="page"' : ''}>${name}</a>`);
+			.map(([id, [name]]) => `<a href="${sectionHash(id)}" target="_self" data-section="${id}"${id === key ? ' aria-current="page"' : ''}>${name}</a>`);
 		const bar = document.createElement('header');
 		bar.className = 'masthead';
 		bar.innerHTML = `<div class="mast-inner">
-			<a class="wordmark" href="${prefix}${sectionHash(defaultSection)}" target="_self">
+			<a class="wordmark" href="${sectionHash(defaultSection)}" target="_self">
 				<svg viewBox="0 0 40 40" aria-hidden="true">${Array.from({length:12}, (_,i) =>
 					`<path transform="rotate(${30*i} 20 20)" d="M18 1h5l-1 14h-4z"/>`).join('')}</svg>Michael Ledger
 			</a>
 			<nav class="sections" aria-label="Blog sections">${links.join('')}</nav>
 			<div class="journal-actions">
-				<a class="find-post" aria-label="Search posts" title="Search posts" target="_self" href="${prefix}${sectionHash(archive)}/search">
+				<a class="find-post" aria-label="Search posts" title="Search posts" target="_self" href="${sectionHash(archive)}/search">
 					<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg>
 				</a>
 			</div>
 		</div>`;
 		document.body.prepend(bar);
-		document.querySelector(isArchive ? '.featured' : '.page-title').insertAdjacentHTML('beforeend', `
+		document.querySelector('.featured').insertAdjacentHTML('beforeend', `
 			<button type="button" class="random-post" disabled>
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1.5 4.5-3.5M14 9c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></svg>
 				Random post
 			</button>`);
-	}
-	if (isArchive) {
 		$('.collection').prepend(art);
 		initArchive(symbol, defaultSection);
 	} else {
 		$('#fh5co-aside .overlay').after(art);
 		$('.page-title').prepend(`<a class="subject" href="${archiveURL}" target="_self">${sections[key][0]}</a>`);
-		if (key !== 'markdown_tools') {
-			const aside = document.getElementById('fh5co-aside');
-			aside.querySelector('.page-title').prepend(aside.querySelector('.star-chart'));
-			// Inherit the article's cover on a separate, clipped image layer.
-			const photo = document.createElement('div');
-			photo.className = 'article-photo';
-			photo.setAttribute('aria-hidden', 'true');
-			aside.append(photo);
-		}
 	}
 
 	var isMobile = {

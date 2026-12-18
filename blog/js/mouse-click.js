@@ -104,6 +104,7 @@ class CursorSpecialEffects {
   }
 
   handleMouseDown(e) {
+    if (!this.renderCanvas.offsetWidth) return
     const boom = new Boom({
       origin: { x: e.clientX, y: e.clientY },
       context: this.computerContext,

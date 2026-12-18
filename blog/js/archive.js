@@ -1,4 +1,4 @@
-// One document for all archives. The fragment also works on file: URLs.
+// One document for the archives and reader. The fragment also works on file: URLs.
 function initArchive(symbol, defaultSection) {
 	'use strict';
 
@@ -11,40 +11,37 @@ function initArchive(symbol, defaultSection) {
 	let revision = 0;
 
 	async function loadFeed(name) {
-		const read = url => $.ajax({ url, dataType: 'xml', timeout: 15000 });
-		let xml;
-		try {
-			xml = await read(name);
-		} catch (error) {
-			// Some browsers block local XML requests when opening index.html directly.
-			if (location.protocol !== 'file:' || ![0, 404].includes(error.status)) throw error;
-			xml = await read('https://michaelledger.github.io/blog/' + name);
-		}
+		const xml = await loadArticleFile(name, 'xml', 15000);
 		const posts = Array.from(xml.querySelectorAll('blogs > blog'));
 		if (!posts.length) throw new Error('Empty archive');
 		return posts.reverse();
 	}
 
-	function postLink(post, section) {
+	function postPath(post) {
 		const detail = section === 'index' ? 'english.html' : section + '-single.html';
 		const path = post.getAttribute('location') || detail;
+		return path === detail ? hash + '/post/' + post.querySelector('id').textContent.trim() : path;
+	}
+
+	function postLink(post) {
 		const link = document.createElement('a');
-		link.href = path === detail ? path + '?id=' + post.querySelector('id').textContent.trim() : path;
-		if (section === 'developer' && path !== detail) {
+		const path = postPath(post);
+		link.href = path;
+		if (section === 'developer' && !path.startsWith('#')) {
 			link.target = '_blank';
 			link.rel = 'noopener';
 		}
 		return link;
 	}
 
-	function entry(post, section) {
+	function entry(post) {
 		const text = tag => post.querySelector(tag)?.textContent.trim() || '';
 		const row = document.createElement('div');
 		row.className = 'fh5co-entry padding';
 		row.innerHTML = '<div><span class="fh5co-post-date"></span><h2></h2><p></p></div><svg class="read-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>';
 		row.querySelector('span').textContent = text('date');
 		row.querySelector('p').textContent = text('description');
-		const link = postLink(post, section);
+		const link = postLink(post);
 		const title = text('title');
 		const series = title.match(/^(Friends S\d+E\d+|Authentic English|BBC News)(: | - )/i);
 		formatPostTitle(link, series ? title.slice(series[0].length) : title);
@@ -168,6 +165,38 @@ function initArchive(symbol, defaultSection) {
 	const random = document.querySelector('.random-post');
 	const sculpture = createSculpture(document.querySelector('.sculpture'));
 	const main = document.querySelector('main');
+	const archive = document.getElementById('page');
+	const reader = document.getElementById('reader').content.firstElementChild;
+	const description = document.querySelector('meta[name="description"]');
+	const archiveDescription = description.content;
+	const title = reader.querySelector('.page-title');
+	title.prepend(art.cloneNode(true));
+	title.append(random.cloneNode(true));
+	let reading = false;
+	let currentPost;
+
+	function switchPage(open) {
+		if (open === reading) return;
+		reading = open;
+		document.body.classList.toggle('archive', !open);
+		document.body.classList.toggle('single', open);
+		if (open) {
+			archive.replaceWith(reader);
+		} else {
+			reader.replaceWith(archive);
+			description.content = archiveDescription;
+			document.documentElement.lang = 'en';
+		}
+	}
+
+	// Hash routes work both on GitHub Pages and when opening index.html locally.
+	history.scrollRestoration = 'manual';
+	function savePosition() {
+		history.replaceState({scroll: window.scrollY}, '');
+	}
+	archive.addEventListener('click', event => {
+		if (event.target.closest('a[href*="/post/"]')) savePosition();
+	});
 	let posts = [];
 	let section, hash, page, results;
 
@@ -216,7 +245,7 @@ function initArchive(symbol, defaultSection) {
 		const total = Math.ceil(results.length / size);
 		page = Number.isInteger(number) && number > 0 && total ? Math.min(number, total) : 1;
 		const start = (page - 1) * size;
-		rows = results.slice(start, start + size).map(post => entry(post, section));
+		rows = results.slice(start, start + size).map(entry);
 		for (const row of rows) {
 			row.onpointerenter = event => {
 				if (deck.isConnected && event.pointerType === 'mouse') preview(row);
@@ -225,7 +254,7 @@ function initArchive(symbol, defaultSection) {
 		content.replaceChildren(...rows);
 		buildDeck();
 		if (!results.length) content.textContent = 'No posts found. Try another search.';
-		document.getElementById('total').textContent = results.length;
+		archive.querySelector('#total').textContent = results.length;
 		random.disabled = !results.length;
 		pageLinks(total);
 	}
@@ -251,7 +280,7 @@ function initArchive(symbol, defaultSection) {
 		if (posts.length) display(1);
 	}
 	trigger.onclick = event => {
-		if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+		if (reading || event.ctrlKey || event.metaKey || event.shiftKey) return;
 		event.preventDefault();
 		showSearch(searchRow.hidden);
 	};
@@ -259,15 +288,17 @@ function initArchive(symbol, defaultSection) {
 	search.oninput = filter;
 	order.onchange = filter;
 	document.addEventListener('keydown', event => {
-		if (event.key === 'Escape' && !searchRow.hidden) showSearch(false);
+		if (!reading && event.key === 'Escape' && !searchRow.hidden) showSearch(false);
 		if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
 			event.preventDefault();
-			showSearch(true);
+			if (reading) location.hash = trigger.hash;
+			else showSearch(true);
 		}
 	});
 	random.onclick = () => {
+		savePosition();
 		const post = results[Math.floor(Math.random() * results.length)];
-		postLink(post, section).click();
+		postLink(post).click();
 	};
 	const views = document.querySelectorAll('.layouts button');
 	for (const button of views) button.onclick = () => {
@@ -277,10 +308,20 @@ function initArchive(symbol, defaultSection) {
 	};
 
 	async function render() {
-		const current = ++revision;
 		const [route, options] = location.hash.split('?');
-		const [slug, number] = route.split('/');
+		const [slug, number, id] = route.split('/');
 		const active = links.find(link => link.hash === slug) || defaultLink;
+		const postRoute = slug === active.hash && number === 'post' && /^\d+$/.test(id) ? slug + '/post/' + id : null;
+		if (postRoute && postRoute === currentPost) {
+			scrollToArticleSection(postRoute);
+			return;
+		}
+		const current = ++revision;
+		const previousScroll = history.state?.scroll;
+		const wasReading = reading;
+		if (reading) closeArticle();
+		currentPost = postRoute;
+		switchPage(Boolean(postRoute));
 		const changed = section !== active.dataset.section;
 		section = active.dataset.section;
 		hash = active.hash;
@@ -293,12 +334,12 @@ function initArchive(symbol, defaultSection) {
 		searchRow.hidden = !search.value && number !== 'search';
 		trigger.href = hash + '/search';
 		trigger.setAttribute('aria-expanded', String(!searchRow.hidden));
+		document.title = name + ' — Michael Ledger';
 		if (changed) {
 			document.body.dataset.section = section;
-			document.title = name + ' — Michael Ledger';
 			heading.textContent = name;
 			intro.textContent = descriptions[section];
-			document.querySelector('.collection-index').textContent = 'Collection 0' + (links.indexOf(active) + 1) + ' / 0' + links.length;
+			archive.querySelector('.collection-index').textContent = 'Collection 0' + (links.indexOf(active) + 1) + ' / 0' + links.length;
 			art.querySelector('.section-mark').innerHTML = symbol(section);
 			for (const link of links) link.removeAttribute('aria-current');
 			active.setAttribute('aria-current', 'page');
@@ -309,11 +350,19 @@ function initArchive(symbol, defaultSection) {
 			}
 			window.scrollTo(0, 0);
 		}
+		if (reading) {
+			window.scrollTo(0, 0);
+			title.querySelector('.section-mark').innerHTML = symbol(section);
+			const subject = title.querySelector('.subject');
+			subject.href = hash;
+			subject.textContent = name;
+			beginArticle();
+		}
 		if (!feeds.has(feed)) {
 			posts = [];
 			rows = [];
 			random.disabled = true;
-			document.getElementById('total').textContent = '';
+			archive.querySelector('#total').textContent = '';
 			content.textContent = 'Loading posts…';
 			pagination.replaceChildren();
 			feeds.set(feed, loadFeed(feed));
@@ -326,6 +375,10 @@ function initArchive(symbol, defaultSection) {
 		} catch {
 			feeds.delete(feed);
 			if (current !== revision) return;
+			if (reading) {
+				offerArticleRetry(() => { currentPost = null; render(); });
+				return;
+			}
 			content.textContent = 'Could not load posts. ';
 			const retry = document.createElement('button');
 			retry.textContent = 'Try again';
@@ -334,10 +387,16 @@ function initArchive(symbol, defaultSection) {
 			content.removeAttribute('aria-busy');
 			return;
 		}
-		display(Number(number));
 		content.removeAttribute('aria-busy');
-		if (number === 'search') showSearch(true);
-		else if (!changed || page > 1 || search.value) main.scrollIntoView();
+		if (reading) {
+			await showArticle(hash.slice(1), id, posts, postPath, () => current === revision);
+			return;
+		}
+		display(Number(number));
+		if (previousScroll != null) window.scrollTo(0, previousScroll);
+		else if (number === 'search') showSearch(true);
+		else if ((!changed && !wasReading) || page > 1 || search.value) main.scrollIntoView();
+		else window.scrollTo(0, 0);
 	}
 
 	for (const link of links) {

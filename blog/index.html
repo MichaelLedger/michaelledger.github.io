@@ -8,8 +8,13 @@
 	<link rel="stylesheet" href="css/icomoon.css">
 	<link rel="stylesheet" href="css/bootstrap.css">
 	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="../public/markdown-editor/css/editormd.preview.css">
+	<link rel="stylesheet" href="../public/markdown-editor/lib/KaTeX/0.3.0/katex.min.css">
+	<link rel="stylesheet" href="../gitalk/gitalk.css?v=2.0.0-beta.2">
+	<link rel="stylesheet" href="css/canvas-particle.css">
 	<link rel="stylesheet" href="css/theme-toggle.css">
 	<link rel="stylesheet" href="css/journal.css">
+	<link rel="stylesheet" href="css/bagua.css">
 </head>
 <body class="archive">
 	<div id="page">
@@ -55,6 +60,44 @@
 			<nav id="pagination" aria-label="Post pages"></nav>
 		</main>
 	</div>
+	<template id="reader">
+		<div id="page">
+			<header id="fh5co-aside">
+				<div class="page-title">
+					<a class="subject"></a><span id="post-date"></span>
+					<h2 id="post-title" aria-live="polite"></h2>
+				</div>
+				<div class="article-photo" aria-hidden="true"></div>
+			</header>
+			<main id="fh5co-main-content">
+				<article class="fh5co-post">
+					<div class="fh5co-entry padding">
+						<div id="english-content" class="post-content"></div>
+					</div>
+				</article>
+			</main>
+			<div id="gitalk-container"></div>
+			<nav class="fh5co-navigation" aria-label="Post navigation">
+				<div class="fh5co-cover prev fh5co-cover-sm" id="previous-post-cover">
+					<div class="overlay"></div>
+					<a class="copy" id="pervious-post-location">
+						<div class="display-t"><div class="display-tc"><div>
+							<span>Previous Post</span><h2 id="pervious-post-title"></h2>
+						</div></div></div>
+					</a>
+				</div>
+				<div class="fh5co-cover next fh5co-cover-sm" id="next-post-cover">
+					<div class="overlay"></div>
+					<a class="copy" id="next-post-location">
+						<div class="display-t"><div class="display-tc"><div>
+							<span>Next Post</span><h2 id="next-post-title"></h2>
+						</div></div></div>
+					</a>
+				</div>
+			</nav>
+			<nav class="chinese-posts" aria-label="文章导航"><a href="#chinese">全部文章</a></nav>
+		</div>
+	</template>
 	<footer id="blog-footer">
 		<div>Copyright &copy; 2018<span data-copyright-end></span> MTX Software Technology Co.,Ltd. All rights reserved. Designed by <a href="#developer">MichaelLedger</a>.</div>
 		<div>For personal study only, please do not reprint, not for any commercial use.</div>
@@ -63,6 +106,8 @@
 	<script src="js/jquery.min.js"></script>
 	<script src="js/jquery.easing.1.3.js"></script>
 	<script src="js/sculpture.js"></script>
+	<script src="js/reader-effects.js"></script>
+	<script src="js/article.js"></script>
 	<script src="js/archive.js"></script>
 	<script src="js/main.js"></script>
 	<script src="js/theme-toggle.js"></script>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" fill="none">
+  <defs>
+    <linearGradient id="paper" x2="1" y2="1">
+      <stop stop-color="#102b35"/><stop offset="1" stop-color="#06201e"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.3" fill="#afead5" opacity=".22"/>
+    </pattern>
+    <g id="node">
+      <rect x="-37" y="-27" width="74" height="54" rx="13" fill="#153e41" stroke="#7ddfc5" stroke-width="2"/>
+      <path d="M-17-6h34m-34 12h20" stroke="#c6f3de" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="column">
+      <use href="#node" y="106"/><use href="#node" y="230"/><use href="#node" y="354"/>
+    </g>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h800v460H0z"/>
+  <path fill="url(#grid)" d="M0 0h800v460H0z"/>
+  <g stroke="#7ddfc5" stroke-width="3">
+    <path opacity=".72" d="M102 106H295L102 230H295L102 354H295L102 106V354L295 106V354M102 230 295 354M295 230 102 106"/>
+    <path d="M518 106H567Q597 106 597 136V324Q597 354 567 354H518M518 230H703"/>
+  </g>
+  <use href="#column" x="102"/><use href="#column" x="295"/>
+  <use href="#column" x="518"/><use href="#node" x="703" y="230"/>
+  <path stroke="#ffca80" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M380 230h46m-17-17 17 17-17 17"/>
+  <rect x="579" y="212" width="36" height="36" rx="7" fill="#ffca80" transform="rotate(45 597 230)"/>
+</svg>

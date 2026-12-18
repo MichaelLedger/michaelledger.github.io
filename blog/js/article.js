@@ -1,29 +1,7 @@
-// Keep the article in the query string and leave the fragment for native links.
-function legacyArticleURL() {
-    const url = new URL(location.href);
-    const legacy = new URLSearchParams(url.hash.slice(1));
-    const id = legacy.get("id");
-    if (/^\d+$/.test(id)) {
-        url.searchParams.set("id", id);
-        url.hash = legacy.get("section") || "";
-    } else if (!url.searchParams.has("id") && url.pathname.endsWith("/developer-single.html")
-            && url.hash === "#create-the-files") {
-        // The original link from post 51 was shared without its article ID.
-        url.searchParams.set("id", "51");
-    } else {
-        return null;
-    }
-    return url;
-}
-
 // Standalone tools load this script with defer and own their query string and fragment.
 const standalonePage = document.querySelector("#gitalk-container[data-thread]");
-const legacyURL = !standalonePage && legacyArticleURL();
-if (legacyURL) history.replaceState(history.state, "", legacyURL);
-let articleId = new URLSearchParams(location.search).get("id");
-
-async function loadArticleFile(path, dataType) {
-    const read = url => $.ajax({ url, dataType, timeout: 300000 });
+async function loadArticleFile(path, dataType, timeout = 300000) {
+    const read = url => $.ajax({ url, dataType, timeout });
     try {
         return await read(path);
     } catch (error) {
@@ -40,91 +18,249 @@ function offerArticleRetry(load) {
         button.disabled = true;
         load();
     };
-    const body = document.getElementById("text-content") || document.getElementById("english-content");
+    const body = document.getElementById("english-content");
+    body.removeAttribute("aria-busy");
     body.replaceChildren(button);
 }
 
-function loadArticleFeed(path, ready) {
-    loadArticleFile(path, "xml").then(ready, () => offerArticleRetry(() => loadArticleFeed(path, ready)));
+// Only download the reader libraries when the corresponding article needs them.
+const scripts = new Map();
+function loadScript(src) {
+    if (!scripts.has(src)) {
+        scripts.set(src, new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = resolve;
+            script.onerror = () => {
+                scripts.delete(src);
+                script.remove();
+                reject(new Error('Could not load ' + src));
+            };
+            document.head.append(script);
+        }));
+    }
+    return scripts.get(src);
 }
 
-// Each reader keeps its own Markdown, math and media renderer and one loaded feed.
-function initArticleNavigation(render, folder) {
-    const content = document.getElementById("english-content");
-    const reader = location.pathname.split("/").pop();
-    const posts = dataList.filter(post => post.location.startsWith(reader + "?id="));
-    let revision = 0;
-
-    async function show(id, initial = false) {
-        const post = dataList.find(item => item.id === id);
-        if (!post) return;
-        const request = ++revision;
-        articleId = id;
-        content.setAttribute("aria-busy", "true");
-        content.querySelectorAll("audio").forEach(audio => audio.pause());
-        disposeComments?.();
-        if (!initial) window.scrollTo(0, 0);
-
-        if (folder && post.markdown === undefined) {
-            try {
-                post.markdown = await loadArticleFile(`../markdowns/${folder}/${folder}_${id}.md`, "text");
-            } catch {
-                // Older entries can carry the entire post in the XML feed.
-                if (post.content.trim()) post.markdown = post.content;
-            }
-        }
-        // A slow response must never replace a newer choice or a Back navigation.
-        if (request !== revision) return;
-        render(content.id, id, post.markdown);
-        if (folder && post.markdown === undefined) offerArticleRetry(() => show(id));
-        content.removeAttribute("aria-busy");
+async function prepareMarkdown(section) {
+    if (['english', 'japan', 'korean'].includes(section)) {
+        return loadScript('../public/static/bejson/convert/markdown.min.js');
     }
-
-    function navigate(post) {
-        if (post.id === articleId) return;
-        history.pushState(null, "", post.location);
-        show(post.id);
-    }
-
-    for (const link of document.querySelectorAll("#pervious-post-location, #next-post-location")) {
-        link.addEventListener("click", event => {
-            if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
-                event.shiftKey || event.altKey) return;
-            // Standalone tools and alphabet charts still need their own document.
-            const post = posts.find(item => item.location === link.getAttribute("href"));
-            if (!post) return;
-            event.preventDefault();
-            navigate(post);
-        });
-    }
-    const random = document.querySelector(".page-title .random-post");
-    if (posts.length > 1) {
-        random.disabled = false;
-        random.onclick = () => {
-            const others = posts.filter(post => post.id !== articleId);
-            navigate(others[Math.floor(Math.random() * others.length)]);
+    const editor = '../public/markdown-editor/';
+    const dependencies = [
+        loadScript(editor + 'editormd.js'),
+        loadScript(editor + 'lib/marked.min.js'),
+        loadScript(editor + 'lib/prettify.min.js')
+    ];
+    if (section === 'academic') {
+        window.MathJax ??= {
+            skipStartupTypeset: true,
+            messageStyle: 'none',
+            extensions: ['tex2jax.js'],
+            tex2jax: { inlineMath: [['$', '$'], ['\\(', '\\)']], processEscapes: true },
+            'HTML-CSS': { availableFonts: ['STIX', 'TeX'], showMathMenu: false }
         };
+        dependencies.push(loadScript('../public/mathjax/MathJax-2.7.6/MathJax.js?config=TeX-MML-AM_CHTML'),
+            loadScript('js/probability.js'));
+    } else if (section === 'developer') {
+        dependencies.push(loadScript(editor + 'lib/KaTeX/0.3.0/katex.min.js'));
     } else {
-        random.remove();
+        dependencies.push(loadScript('js/bagua.js'));
     }
-
-    function restore() {
-        const legacy = legacyArticleURL();
-        if (legacy) history.replaceState(history.state, "", legacy);
-        const id = new URLSearchParams(location.search).get("id");
-        if (id !== articleId) show(id);
-    }
-    window.addEventListener("popstate", restore);
-    window.addEventListener("hashchange", restore);
-    show(articleId, true);
+    await Promise.all(dependencies);
 }
 
-function finishArticle(title) {
-    if (title.includes('`')) formatPostTitle(document.getElementById('post-title'), title);
-    const content = document.getElementById("english-content");
-    content.querySelectorAll('a[href^="#"]').forEach(link => {
-        link.target = "_self";
+// Cache successful reads by feed entry, since numeric IDs repeat across sections.
+const sources = new WeakMap();
+async function articleSource(post, section, id) {
+    if (sources.has(post)) return sources.get(post);
+    let source = post.querySelector('markdown-content')?.textContent || '';
+    if (section !== 'japan' && section !== 'korean') {
+        try {
+            source = await loadArticleFile(`../markdowns/${section}/${section}_${id}.md`, 'text') || source;
+        } catch (error) {
+            if (!source.trim()) throw error;
+        }
+    }
+    sources.set(post, source);
+    return source;
+}
+
+function closeArticle() {
+    disposeComments?.();
+    $(document).off('touchstart.lesson');
+    const content = document.getElementById('english-content');
+    content.querySelector('audio')?.pause();
+    content.replaceChildren();
+    stopReaderEffects();
+}
+
+function beginArticle() {
+    const content = document.getElementById('english-content');
+    content.setAttribute('aria-busy', 'true');
+    document.getElementById('post-date').textContent = '';
+    document.getElementById('post-title').textContent = 'Loading post…';
+    document.querySelector('.article-photo').replaceChildren();
+    document.querySelector('.page-title .random-post').disabled = true;
+    document.querySelector('.fh5co-navigation').style.display = 'none';
+}
+
+function showNeighbors(posts, index, postPath) {
+    // The archive orders the XML rows newest first.
+    function setNeighbor(direction, post) {
+        const cover = document.getElementById(direction + '-post-cover');
+        cover.style.backgroundImage = 'url("' + (post.querySelector('cover')?.textContent.trim() || '') + '")';
+        cover.querySelector('a').href = postPath(post);
+        formatPostTitle(cover.querySelector('h2'), post.querySelector('title').textContent.trim());
+    }
+    setNeighbor('previous', posts[index + 1] || posts[index]);
+    setNeighbor('next', posts[index - 1] || posts[index]);
+    document.querySelector('.fh5co-navigation').style.display = '';
+    const random = document.querySelector('.page-title .random-post');
+    const others = posts.filter((post, i) => i !== index && postPath(post).startsWith('#'));
+    random.hidden = !others.length;
+    random.disabled = !others.length;
+    random.onclick = () => {
+        location.hash = postPath(others[Math.floor(Math.random() * others.length)]);
+    };
+}
+
+async function showArticle(section, id, posts, postPath, isCurrent) {
+    const index = posts.findIndex(post => post.querySelector('id').textContent.trim() === id);
+    const post = posts[index];
+    const content = document.getElementById('english-content');
+    const title = document.getElementById('post-title');
+    if (!post) {
+        title.textContent = 'Post not found';
+        content.removeAttribute('aria-busy');
+        return;
+    }
+    // A shared reader URL can also be bookmarked with the ID of a standalone tool.
+    const path = postPath(post);
+    if (!path.startsWith('#')) {
+        location.replace(path);
+        return;
+    }
+    const text = tag => post.querySelector(tag)?.textContent.trim() || '';
+    const route = '#' + section + '/post/' + id;
+    document.title = text('title');
+    document.documentElement.lang = section === 'chinese' ? 'zh-Hans' : 'en';
+    document.querySelector('meta[name="description"]').content = text('description');
+    formatPostTitle(title, document.title);
+    document.getElementById('post-date').textContent = text('date');
+    const cover = text('cover');
+    if (cover) {
+        const image = new Image();
+        image.alt = '';
+        image.onerror = () => image.remove();
+        image.src = cover;
+        document.querySelector('.article-photo').append(image);
+    }
+    showNeighbors(posts, index, postPath);
+
+    const comments = loadScript('../gitalk/gitalk.min.js?v=2.0.0-beta.2').catch(() => null);
+    let source;
+    try {
+        [source] = await Promise.all([articleSource(post, section, id), prepareMarkdown(section)]);
+    } catch {
+        if (isCurrent()) offerArticleRetry(() => {
+            beginArticle();
+            showArticle(section, id, posts, postPath, isCurrent);
+        });
+        return;
+    }
+    if (!isCurrent()) return;
+    content.replaceChildren();
+    if (text('audio')) addAudio(content, section, text('audio'));
+    renderMarkdown(content, source, section, id);
+    finishArticle(content, route);
+    startReaderEffects(section, isCurrent).catch(error => console.warn('Reader animation unavailable', error));
+    content.removeAttribute('aria-busy');
+    comments.then(() => {
+        if (isCurrent() && window.Gitalk) renderComments(document.title);
     });
+}
+
+function addAudio(content, section, src) {
+    const audio = document.createElement('audio');
+    audio.controls = true;
+    audio.preload = 'auto';
+    audio.src = src;
+    if (section === 'english' || section === 'developer') audio.className = 'fixed-audio';
+    content.append(audio);
+    if (section !== 'english') return;
+    audio.id = 'audiojs';
+    audio.volume = 0.6;
+    audio.onended = () => document.getElementById('next-post-location').click();
+    audio.play().catch(() => {
+        if (audio.isConnected && audio.paused) {
+            $(document).one('touchstart.lesson', () => {
+                if (audio.isConnected && audio.paused) audio.play().catch(() => {});
+            });
+        }
+    });
+}
+
+function renderMarkdown(content, source, section, id) {
+    if (['english', 'japan', 'korean'].includes(section)) {
+        const text = document.createElement('div');
+        text.id = 'text-content';
+        text.innerHTML = markdown.toHTML(source.replace(/\\n/g, '<br/>'))
+            .replace(/&lt;br\/&gt;/g, section === 'english' ? '<br/>' : '<br/><br/>')
+            .replace(/&amp;rsquo;/g, "'");
+        content.append(text);
+        return;
+    }
+    const view = document.createElement('div');
+    view.id = 'markdown-view';
+    content.append(view);
+    editormd.markdownToHTML(view.id, { markdown: source, tex: section === 'developer', autoLoadKaTeX: false });
+    if (section === 'academic') {
+        // Restore delimiters removed by Editor.md before typesetting the new post only.
+        view.querySelectorAll('.editormd-tex').forEach(node => {
+            node.textContent = node.matches('p') ? '\\[' + node.textContent + '\\]' : '\\(' + node.textContent + '\\)';
+        });
+        MathJax.Hub.Queue(['Typeset', MathJax.Hub, view]);
+        if (id === '4') addProbabilityChart(view);
+    }
+    const diagram = view.querySelector('img[src$="/images/bagua.svg"]');
+    if (section === 'chinese' && diagram) buildTrigram(diagram);
+    view.querySelectorAll('pre.prettyprint').forEach(addCopyButton);
+}
+
+function addCopyButton(pre) {
+    const button = document.createElement('button');
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+    button.onclick = async () => {
+        const lines = [...pre.querySelectorAll('ol.linenums > li')];
+        const notification = document.createElement('div');
+        notification.className = 'custom-alert';
+        notification.setAttribute('role', 'status');
+        try {
+            const code = lines.length ? lines.map(line => line.textContent).join('\n') : pre.querySelector('code').textContent;
+            await navigator.clipboard.writeText(code);
+            notification.textContent = 'Copied to clipboard!';
+        } catch {
+            notification.textContent = 'Could not copy to clipboard.';
+        }
+        document.body.append(notification);
+        setTimeout(() => notification.remove(), 1500);
+    };
+    pre.append(button);
+}
+
+function finishArticle(content, route) {
+    for (const link of content.querySelectorAll('a[href]')) {
+        const href = link.getAttribute('href');
+        const post = href.match(/^(?:\.\/)?(developer|academic|chinese|japan|korean|english)(?:-single)?\.html\?id=(\d+)(?:#(.*))?$/);
+        if (href.startsWith('#')) link.href = route + '/' + href.slice(1);
+        else if (post) link.href = '#' + post[1] + '/post/' + post[2] + (post[3] ? '/' + post[3] : '');
+        else {
+            link.target = '_blank';
+            link.rel = 'noopener';
+        }
+    }
 
     // Preserve Editor.md's own heading IDs and add readable section aliases.
     content.querySelectorAll("h1,h2,h3,h4,h5,h6").forEach(heading => {
@@ -138,8 +274,16 @@ function finishArticle(title) {
         anchor.id = id;
     });
 
-    // Markdown loads asynchronously, after the browser's initial anchor lookup.
-    let section = location.hash.slice(1);
+    scrollToArticleSection(route);
+}
+
+function scrollToArticleSection(route) {
+    const content = document.getElementById('english-content');
+    let section = location.hash.slice(route.length + 1);
+    if (!section) {
+        window.scrollTo(0, 0);
+        return;
+    }
     try {
         section = decodeURIComponent(section);
     } catch {
@@ -147,8 +291,6 @@ function finishArticle(title) {
     }
     const target = document.getElementById(section);
     if (target && content.contains(target)) target.scrollIntoView();
-
-    renderComments(title);
 }
 
 // Only public GitHub App settings belong here. Keep credentials on the Worker.
@@ -161,10 +303,10 @@ let disposeComments;
 function renderComments(title, direct = false) {
     const owner = "MichaelLedger";
     const repo = "michaelledger.github.io";
-    const category = location.pathname.split("/").pop().replace(/(-single)?\.html$/, "");
+    const [category, , articleId] = standalonePage ? [] : location.hash.slice(1).split("/");
     const id = standalonePage ? standalonePage.dataset.thread : category + "-" + articleId;
     const body = standalonePage ? document.querySelector('link[rel="canonical"]').href :
-        location.origin + location.pathname + "?id=" + articleId;
+        location.origin + location.pathname + "#" + category + "/post/" + articleId;
     const host = document.getElementById("gitalk-container");
 
     // The Worker accepts OAuth returns only to the published blog.

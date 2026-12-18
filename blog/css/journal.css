@@ -581,7 +581,6 @@ button.random-post svg { width: 18px; height: 18px; }
   grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);
   gap: 6%;
   padding-block: clamp(32px,4vw,70px);
-  background-size: 0 0;
   border-bottom: 1px solid var(--rule);
 }
 .single[data-section] #fh5co-aside nav { display: none; }
@@ -608,30 +607,22 @@ body[data-section="chinese"] button.random-post:hover { background: #920d1b; }
   letter-spacing: -.035em;
   text-wrap: balance;
 }
+.article-photo:empty { display: none; }
+.page-title:has(+ .article-photo:empty) { grid-column: 1 / -1; }
 .article-photo {
   position: relative;
   overflow: hidden;
   border-radius: 16px;
-  background-image: inherit;
-  background-size: 0 0;
-  isolation: isolate;
   aspect-ratio: 1.74;
   width: 100%;
 }
-.article-photo::before {
+.article-photo img {
   position: absolute;
-  content: "";
-  inset: 0;
-  background-image: inherit;
-  background-size: cover;
-  background-position: center;
-}
-.article-photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url(../images/mountain.jpg) center/cover;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 @media (max-width: 1080px) {
   body[data-section] { --spread: 91vw; --mast-height: 100px; }
@@ -703,10 +694,10 @@ body[data-section="chinese"] button.random-post:hover { background: #920d1b; }
     }
   }
   .random-post:hover { transform: translateY(-2px); }
-  .article-photo::before {
+  .article-photo img {
     --pan-offset: -48px;
-    bottom: var(--pan-offset);
-    background-position: center top;
+    height: calc(100% - var(--pan-offset));
+    object-position: center top;
     animation: pan-cover 10s ease-in-out infinite alternate;
   }
 }
@@ -912,7 +903,7 @@ body[data-section] > .custom-alert {
   to { opacity: 1; transform: none; }
 }
 @keyframes pan-cover {
-  to { background-position-y: calc(100% + var(--pan-offset)); }
+  to { object-position: center bottom; top: var(--pan-offset); }
 }
 @keyframes revolve { to { transform: rotate(29deg); } }
 @keyframes glint { to { opacity: .3; } }
@@ -928,3 +919,43 @@ body[data-section] > .custom-alert {
 }
 @keyframes trace { from { stroke-dashoffset: 1; } }
 @keyframes arrive { from { transform: translateY(15px); opacity: 0; } }
+
+/* Reader controls shared by the six sections. */
+.single:not([data-section="chinese"]) .chinese-posts,
+.single[data-section="chinese"] .fh5co-navigation,
+.page-title .random-post[hidden],
+body:not(.single:is([data-section="developer"], [data-section="index"])) > :is(#live2d-widget, #live2d-widget-close, canvas) {
+  display: none !important;
+}
+#markdown-view pre { position: relative; }
+#markdown-view .copy-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: 0;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+.custom-alert {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px;
+  border-radius: 5px;
+  z-index: 1003;
+  font: 16px Arial, sans-serif;
+  box-shadow: 0 2px 10px #0003;
+}
+#live2d-widget-close {
+  position: fixed;
+  bottom: 330px;
+  left: 10px;
+  z-index: 999;
+  background: transparent;
+  border: none;
+  font-size: 25px;
+}
+
+body:has(.image-preview-overlay[open]) { overflow: hidden; }
+dialog.image-preview-overlay { max-width: none; max-height: none; border: 0; }

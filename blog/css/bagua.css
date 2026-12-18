@@ -1,5 +1,5 @@
-.article-photo { aspect-ratio: 1.72; }
-.article-photo::before { --pan-offset: -6%; }
+[data-section="chinese"] .article-photo { aspect-ratio: 1.72; }
+[data-section="chinese"] .article-photo img { --pan-offset: -6%; }
 .chinese-posts {
   display: flex;
   justify-content: center;

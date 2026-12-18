@@ -164,6 +164,7 @@ var RENDERER = {
 		}
 	},
 	render : function(){
+		cancelAnimationFrame(this.animationFrameId);
 		this.animationFrameId = requestAnimationFrame(this.render);
 		this.controlStatus();
 		this.context.clearRect(0, 0, this.width, this.height);
@@ -441,6 +442,8 @@ function initFishContainer() {
 }
 
 $(function(){
+	// The shared reader mounts and removes the animation on navigation.
+	if (document.getElementById("reader")) return;
 	// Initial setup
 	initFishContainer();
 	

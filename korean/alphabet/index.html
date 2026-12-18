@@ -1,16 +1,32 @@
-<html>
+<!doctype html>
+<html lang="zh-Hans">
 <head>
-   <meta charset="UTF-8">
-   <title>韩语字母发音表(电脑版)</title>
-   <link rel="canonical" href="https://michaelledger.github.io/korean/alphabet/index.html">
-   <link rel="stylesheet" href="../../blog/css/standalone-comments.css">
-   <script defer src="../../gitalk/gitalk.min.js?v=2.0.0-beta.2"></script>
-   <script defer src="../../blog/js/article.js?v=standalone"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>韩语字母发音表(电脑版)</title>
+    <link rel="canonical" href="https://michaelledger.github.io/korean/alphabet/index.html">
+    <link rel="stylesheet" href="../../blog/css/standalone-comments.css">
+    <link rel="stylesheet" href="../../blog/css/pronunciation.css">
+    <script defer src="../../blog/js/pronunciation.js"></script>
+    <script defer src="../../gitalk/gitalk.min.js?v=2.0.0-beta.2"></script>
+    <script defer src="../../blog/js/article.js?v=standalone"></script>
 </head>
-   <body>
-   <!-- <embed width="580" height="500" type="application/x-shockwave-flash" autostart="true" quality="high" allowfullscreen="true" src="http://d2.d.yun.hjfile.cn/files/201209/2012091224703982_772.swf?src=http://d2.d.yun.hjfile.cn/files/201209/2012091212143435_982.swf"> -->
-   <!-- <embed width="100%"" height="100%" autostart="true" quality="high" allowfullscreen="true" src="voice.swf"> -->
-   <embed width="100%"" height="100%" autostart="true" quality="high" allowfullscreen="true" src="abc.swf">
-   <div id="gitalk-container" data-thread="korean-1"></div>
-   </body>
- </html>
+<body>
+    <main class="lesson" id="hangul">
+        <nav><a href="../../blog/index.html#korean">← Korean</a><a href="../alphabet-upgrade/index.html">手机版 ↗</a></nav>
+        <h1>韩语字母发音表</h1>
+        <p>点击辅音和元音，查看笔顺，听拼读。点击元音下方的按钮可单独听元音。</p>
+        <div class="syllable">
+            <img alt="辅音笔顺"> + <img alt="元音笔顺"> =
+            <button id="replay" aria-live="polite"><strong lang="ko"></strong> 重听</button>
+        </div>
+        <h2>辅音</h2>
+        <div class="sounds" lang="ko"></div>
+        <h2>元音</h2>
+        <div class="sounds" lang="ko"></div>
+        <button id="vowel">单听元音</button>
+        <p role="alert"></p>
+    </main>
+    <div id="gitalk-container" data-thread="korean-1"></div>
+</body>
+</html>
